@@ -1346,6 +1346,10 @@
         <li>Default URL ella user-kum ready — pudhu user-kum API key / URL podaama
           free brain work aagum. Neenga URL maathina illa remove panna, andha choice
           indha phone-laye save aagum.</li>
+        <li><b>TN application status:</b> chat-la application number + "status check pannu"
+          nu sonna, Jarvis server vazhiya real status check pannum. Adhukku
+          <b>pudhu Worker code-a Cloudflare-la paste panni Deploy</b> pannanum —
+          pazhaya code-la status check illa, appo Jarvis "mudila"-nu mattum sollum.</li>
         <li><b>Test mode:</b> ipo Worker code-la <b>CORS ellame allow</b> pannirukku —
           enga irundhum Jarvis open panni test pannalam. <b>Minute-ku 20 kelvi limit</b>
           apdiye irukku. Ellam ready aanadhum <b>thedevill01.github.io mattum allow
@@ -1716,36 +1720,102 @@ function addMsg(role, text, save, animate, imageUrl){
   if (typeIt) typeMsgBody(div, text);
   return div;
 }
-/* reading-type effect: answer word-by-word, comfortable reading pace-la varum
-   (80ms/token — pazhaya 50ms vida innum konjam slow; long answer-um
-   chunk size naala ~10 seconds-kulla mudinjidum) */
+/* reading-type effect: answer word-by-word, comfortable reading pace-la varum.
+   iPhone Safari lag fix (2026-12-29): pazhaya code ovvoru tick-um full
+   message-a renderRich + innerHTML re-render panni, getBoundingClientRect +
+   scrollIntoView-um pannuchu — long chat-la adhu dhaan lag. Ipo:
+   - requestAnimationFrame + time-based batching: frame miss aana tokens
+     batch-ah varum, aana reading speed (chunk / interval) adhe dhaan.
+   - pudhu text mattum text node-la appendData — innerHTML re-parse illa,
+     renderRich (links/bold/code) kadaisila oru vaati mattum.
+   - scroll 280ms-ku oru vaati mattum check pannum, user mela scroll
+     pannirundha keezha izhukkaadhu. */
+function cancelType(div){
+  if (div._typeTimer){ clearInterval(div._typeTimer); div._typeTimer = null; }
+  if (div._typeRaf){ cancelAnimationFrame(div._typeRaf); div._typeRaf = null; }
+  div._streamPending = null;
+}
+function maybeScrollMsg(div, force){
+  var now = Date.now();
+  if (!force && div._lastScroll && now - div._lastScroll < 280) return;
+  div._lastScroll = now;
+  /* indha rect check throttled — ovvoru frame-um layout force pannaadhu */
+  if (div.getBoundingClientRect().bottom < window.innerHeight + 190)
+    div.scrollIntoView({ block:"end" });
+}
+function typeNodeSetup(body){
+  body.innerHTML = "";
+  var node = document.createTextNode("");
+  var cursor = document.createElement("span");
+  cursor.className = "type-cursor";
+  body.appendChild(node);
+  body.appendChild(cursor);
+  return node;
+}
 function typeMsgBody(div, text){
   var body = div.querySelector(".body");
   if (!body) return;
-  if (div._typeTimer){ clearInterval(div._typeTimer); div._typeTimer = null; }
+  cancelType(div);
   text = String(text == null ? "" : text);
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce || !text){ body.innerHTML = renderRich(text); return; }
   var tokens = text.split(/(\s+)/), total = tokens.length, idx = 0;
   var chunk = Math.max(1, Math.ceil(total / 130));
-  body.innerHTML = '<span class="type-cursor"></span>';
-  div._typeTimer = setInterval(function(){
-    idx = Math.min(total, idx + chunk);
-    var partial = tokens.slice(0, idx).join("");
-    if (idx >= total){
-      clearInterval(div._typeTimer); div._typeTimer = null;
-      body.innerHTML = renderRich(text);
-    } else {
-      body.innerHTML = renderRich(partial) + '<span class="type-cursor"></span>';
+  var interval = settings.readSpeed === "fast" ? 20 :
+    (settings.readSpeed === "normal" ? 45 : 80);
+  var node = typeNodeSetup(body);
+  var start = null;
+  function frame(ts){
+    div._typeRaf = null;
+    if (start === null) start = ts;
+    /* evlo neram aachu-nu paathu batch-ah reveal — speed pazhayadhe dhaan */
+    var target = Math.min(total,
+      Math.floor((ts - start) / interval) * chunk);
+    if (target > idx){
+      node.appendData(tokens.slice(idx, target).join(""));
+      idx = target;
+      maybeScrollMsg(div, false);
     }
-    if (div.getBoundingClientRect().bottom < window.innerHeight + 190)
-      div.scrollIntoView({ block:"end" });
-  }, settings.readSpeed === "fast" ? 20 : (settings.readSpeed === "normal" ? 45 : 80));
+    if (idx >= total){
+      body.innerHTML = renderRich(text);
+      maybeScrollMsg(div, true);
+      return;
+    }
+    div._typeRaf = requestAnimationFrame(frame);
+  }
+  div._typeRaf = requestAnimationFrame(frame);
+}
+/* Power Model streaming: ovvoru token-kum full re-render pannaama,
+   rAF-la batch panni pudhu text mattum append pannum. */
+function streamMsgBody(div, full){
+  var body = div.querySelector(".body");
+  if (!body) return;
+  div._streamPending = String(full == null ? "" : full);
+  if (div._typeRaf) return;
+  div._typeRaf = requestAnimationFrame(function(){
+    div._typeRaf = null;
+    var text = div._streamPending;
+    div._streamPending = null;
+    if (text == null) return;
+    if (!div._streamNode || !body.contains(div._streamNode) ||
+        text.indexOf(div._streamShown || "") !== 0){
+      div._streamNode = typeNodeSetup(body);
+      div._streamShown = "";
+    }
+    var add = text.slice(div._streamShown.length);
+    if (add){
+      div._streamNode.appendData(add);
+      div._streamShown = text;
+      maybeScrollMsg(div, false);
+    }
+  });
 }
 function setMsgBody(div, text){
-  if (div._typeTimer){ clearInterval(div._typeTimer); div._typeTimer = null; }
+  cancelType(div);
+  div._streamNode = null;
+  div._streamShown = "";
   div.querySelector(".body").innerHTML = renderRich(text);
-  div.scrollIntoView({ behavior:"smooth", block:"end" });
+  maybeScrollMsg(div, true);
 }
 
 /* ============ voice out (TTS) ============ */
@@ -3964,6 +4034,8 @@ function jarvisSystemPrompt(userText, customSystem){
     "reply in Tanglish (Roman Tamil) in the same style. If the user writes in Tamil script, reply in Tamil script. " +
     "If the user writes in English, reply in simple English. Keep answers clear, warm and not too long. " +
     "You do not have live weather, news, prices or scores; if asked for those, say internet search is needed. " +
+    "Never invent a government application status or website steps for checking one; " +
+    "if asked and you do not have a real checked result, say you could not check it. " +
     "Use the user's saved facts and notes below when relevant." +
     (ctx ? "\n\nUser memory:\n" + ctx : "");
 }
@@ -3995,7 +4067,7 @@ function llmText(userText, onDelta, excludeLast, customSystem){
     });
 }
 function llmReply(userText, bubble){
-  return llmText(userText, function(full){ setMsgBody(bubble, full); }, true);
+  return llmText(userText, function(full){ streamMsgBody(bubble, full); }, true);
 }
 
 /* ============ free cloud API key (Gemini / Groq / OpenRouter) ============
@@ -4174,6 +4246,7 @@ const SYSTEM_PROMPT = [
   "If the user writes Tanglish, reply in simple, clear Tanglish.",
   'If the user message is only a greeting (like "hi", "hello", "hey", "hlo"), reply with exactly: hey hi i am jarvis',
   "Keep answers helpful and not too long unless the user asks for detail.",
+  "Never invent a government application status or website steps for checking one; if asked and you do not have a real checked result, say you could not check it.",
 ].join(" ");
 
 // TEST MODE (2026-12-29): CORS ellame allow — enga irundhum test pannalam.
@@ -4271,6 +4344,129 @@ async function askGemini(env, messages) {
   return { text: text.trim(), model };
 }
 
+
+// ---- TN e-District application status (POST /status) ----
+// Official public status page-la application number potu real status
+// edukka try pannum. Page maarina / captcha vandha / parse mudiyala-na
+// ok:false dhaan varum — status invent pannaadhu.
+const TN_STATUS_URL = "https://tnedistrict.tn.gov.in/tneda/out_status.xhtml";
+
+function stripTags(html) {
+  return String(html || "")
+    .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
+    .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+function attr(tag, name) {
+  const m = tag.match(new RegExp(name + "\\\\s*=\\\\s*[\\"']([^\\"']*)[\\"']", "i"));
+  return m ? m[1] : "";
+}
+function parseTnStatus(html, applicationNo) {
+  // Table cells-la label -> adutha cell value-nu edukku
+  const cells = [];
+  const cellRe = /<t[dh][^>]*>([\\s\\S]*?)<\\/t[dh]>/gi;
+  let m;
+  while ((m = cellRe.exec(html)) !== null) {
+    const t = stripTags(m[1]);
+    if (t) cells.push(t);
+  }
+  const pick = (labels) => {
+    for (let i = 0; i < cells.length - 1; i++) {
+      const label = cells[i].replace(/[:*]/g, "").trim().toLowerCase();
+      if (labels.includes(label)) {
+        const v = cells[i + 1].trim();
+        if (v && !labels.includes(v.replace(/[:*]/g, "").trim().toLowerCase()))
+          return v;
+      }
+    }
+    return "";
+  };
+  const foundNo = pick(["application number", "application no", "application id"]);
+  const status = pick(["status", "current status", "application status"]);
+  const text = stripTags(html).toLowerCase();
+  if (/no record|not found|invalid application|no data/.test(text)) return null;
+  if (!status) return null;
+  // Page vera application-oda status kaatuna use pannaadhu
+  if (foundNo && foundNo.replace(/\\D/g, "") &&
+      foundNo.replace(/\\D/g, "") !== applicationNo.replace(/\\D/g, ""))
+    return null;
+  return {
+    ok: true,
+    applicationNo,
+    status,
+    service: pick(["request for", "service", "service name", "request type"]),
+    applicantName: pick(["applicant name", "name"]),
+    requestDate: pick(["date of request", "request date", "application date"]),
+    remarks: pick(["remarks", "remark"]),
+    office: pick(["pending with", "current office", "office"]),
+  };
+}
+async function checkTnStatus(applicationNo) {
+  const ua = { "User-Agent": "Mozilla/5.0 (compatible; JarvisStatusCheck/1.0)" };
+  const pageRes = await fetch(TN_STATUS_URL, { headers: ua, redirect: "follow" });
+  if (!pageRes.ok) throw new Error("tn_http_" + pageRes.status);
+  const page = await pageRes.text();
+  if (/captcha/i.test(page)) throw new Error("tn_captcha");
+  const cookie = (pageRes.headers.get("set-cookie") || "")
+    .split(/,(?=[^;]+?=)/).map((c) => c.split(";")[0].trim()).filter(Boolean).join("; ");
+
+  // JSF form: hidden fields (ViewState etc.) + application number input
+  const formMatch = page.match(/<form[^>]*>([\\s\\S]*?)<\\/form>/i);
+  const formHtml = formMatch ? formMatch[1] : page;
+  const formTag = (page.match(/<form[^>]*>/i) || [""])[0];
+  let action = attr(formTag, "action") || TN_STATUS_URL;
+  action = new URL(action, TN_STATUS_URL).toString();
+
+  const params = new URLSearchParams();
+  let appField = "";
+  let submitField = "";
+  let submitValue = "";
+  const inputRe = /<input[^>]*>/gi;
+  let im;
+  while ((im = inputRe.exec(formHtml)) !== null) {
+    const tag = im[0];
+    const name = attr(tag, "name");
+    if (!name) continue;
+    const type = (attr(tag, "type") || "text").toLowerCase();
+    const hint = (name + " " + attr(tag, "id") + " " + attr(tag, "placeholder")).toLowerCase();
+    if (type === "hidden") {
+      params.set(name, attr(tag, "value"));
+    } else if ((type === "submit" || type === "button") && !submitField) {
+      if (/search|submit|check|status|get/.test(hint + " " + attr(tag, "value").toLowerCase())) {
+        submitField = name; submitValue = attr(tag, "value");
+      } else if (!submitField) {
+        submitField = name; submitValue = attr(tag, "value");
+      }
+    } else if (type === "text" || type === "search" || type === "") {
+      if (/app|ack|ref|search/.test(hint)) appField = name;
+      else if (!appField && !/captcha|name|dob|date|mobile/.test(hint)) appField = name;
+    }
+  }
+  if (!appField) throw new Error("tn_form_changed");
+  params.set(appField, applicationNo);
+  if (submitField) params.set(submitField, submitValue);
+
+  const res = await fetch(action, {
+    method: "POST",
+    redirect: "follow",
+    headers: {
+      ...ua,
+      "Content-Type": "application/x-www-form-urlencoded",
+      Referer: TN_STATUS_URL,
+      ...(cookie ? { Cookie: cookie } : {}),
+    },
+    body: params.toString(),
+  });
+  if (!res.ok) throw new Error("tn_http_" + res.status);
+  const result = parseTnStatus(await res.text(), applicationNo);
+  if (!result) throw new Error("tn_status_not_found");
+  return result;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -4288,8 +4484,37 @@ export default {
       });
     }
 
-    if (request.method !== "POST" || url.pathname !== "/chat") {
+    if (request.method !== "POST" ||
+        (url.pathname !== "/chat" && url.pathname !== "/status")) {
       return json(request, { ok: false, error: "not_found" }, 404);
+    }
+
+    if (url.pathname === "/status") {
+      if (rateLimited(request)) {
+        return json(request, { ok: false, error: "rate_limited" }, 429);
+      }
+      let statusBody;
+      try {
+        statusBody = await request.json();
+      } catch {
+        return json(request, { ok: false, error: "invalid_json" }, 400);
+      }
+      const applicationNo = String(
+        (statusBody && statusBody.applicationNo) || ""
+      ).replace(/[\\s-]/g, "").toUpperCase();
+      if (!/^TN\\d{9,15}$/.test(applicationNo)) {
+        return json(request, { ok: false, error: "invalid_application_no" }, 400);
+      }
+      try {
+        return json(request, await checkTnStatus(applicationNo));
+      } catch {
+        // Real status kedakala-na adha mattum sollu, invent pannaadha.
+        return json(
+          request,
+          { ok: false, error: "status_unavailable", applicationNo },
+          502
+        );
+      }
     }
 
     if (rateLimited(request)) {
@@ -4396,6 +4621,73 @@ function workerChatText(userText, testOnly){
     if (err instanceof TypeError)
       throw new Error("Brain server reach panna mudiyala — URL / internet check pannunga.");
     throw err;
+  });
+}
+/* ============ TN application status (server vazhiya real check) ============
+   User TN application number + status/check words sonna, brain kitta
+   kekkaama direct-ah {workerUrl}/status-ku POST panni real status
+   kaattum. Server fail aana "mudila"-nu mattum sollum — website steps
+   illa status-um invent pannaadhu. */
+function tnApplicationNo(text){
+  var m = String(text || "").match(/\bTN[-\s]?(\d{2,}(?:[-\s]\d{2,})*)/i);
+  if (!m) return null;
+  var digits = m[1].replace(/\D/g, "");
+  if (digits.length < 9 || digits.length > 15) return null;
+  return "TN" + digits;
+}
+function tnStatusIntent(text){
+  return /(status|check|track|paathu|pathu|paaru|solluviya|certificate|application|e-?sevai|community|apply)/i
+    .test(String(text || "")) ||
+    /நிலை|சான்று|விண்ணப்ப/.test(String(text || ""));
+}
+function tnStatusRequest(text){
+  var no = tnApplicationNo(text);
+  if (no && tnStatusIntent(text)) return no;
+  /* "Neeye pathu solluviya" madhiri follow-up: number munnadi message-la
+     irundha adha edukkum (kadaisi 6 message mattum). */
+  if (!no && tnStatusIntent(text) &&
+      /(neeye|nee|paathu|pathu|paaru|status|check)/i.test(String(text || ""))){
+    for (var i = chatHistory.length - 1; i >= 0 && i >= chatHistory.length - 6; i--){
+      var prev = tnApplicationNo(chatHistory[i] && chatHistory[i].text);
+      if (prev) return prev;
+    }
+  }
+  return null;
+}
+function tnStatusAnswer(applicationNo){
+  var base = workerBaseUrl();
+  var fail = "Status check panna mudila — server-la irundhu real status varala. " +
+    "Konjam neram kalichu thirumba kelunga, application number correct-ah nu mattum check pannikonga.";
+  if (!base || !navigator.onLine) return Promise.resolve(fail);
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 30000) : null;
+  return fetch(base + "/status", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    signal: ctrl ? ctrl.signal : undefined,
+    body: JSON.stringify({ applicationNo: applicationNo })
+  }).then(function(r){
+    if (timer) clearTimeout(timer);
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      var src = (d && typeof d.result === "object" && d.result) || d || {};
+      var status = src.status || src.applicationStatus || src.currentStatus || "";
+      if (!r.ok || d.ok === false || !String(status).trim()) return fail;
+      var lines = ["Application number: " + (src.applicationNo || applicationNo),
+        "Status: " + String(status).trim()];
+      [["Service", src.service || src.serviceName || src.requestType],
+       ["Peru", src.applicantName || src.name],
+       ["Office", src.office || src.currentOffice || src.pendingWith],
+       ["Remarks", src.remarks],
+       ["Apply panna date", src.requestDate || src.applicationDate || src.date]
+      ].forEach(function(pair){
+        if (pair[1] && String(pair[1]).trim())
+          lines.push(pair[0] + ": " + String(pair[1]).trim());
+      });
+      return lines.join("\n");
+    });
+  }).catch(function(){
+    if (timer) clearTimeout(timer);
+    return fail;
   });
 }
 function workerStatusShow(msg){
@@ -4585,6 +4877,15 @@ function sendChat(text){
     addMsg("ai", GREETING_REPLY, true, true);
     if (settings.tts) speak(GREETING_REPLY);
     sending = false;
+    return;
+  }
+
+  // TN application status: number + status words-na server-la real check.
+  // Fail aana "mudila" mattum — steps/status invent pannaadhu.
+  var tnNo = tnStatusRequest(text);
+  if (tnNo){
+    var tnBubble = addMsg("ai", "Status check pandren\u2026", false);
+    tnStatusAnswer(tnNo).then(function(ans){ deliver(tnBubble, ans); });
     return;
   }
 
@@ -6050,7 +6351,7 @@ function sendCustomChat(){
       finish("Power Model innum load aagala. ☰ menu → Power Model-la real AI model download pannunga, apram naan system prompt padi pesuven. Adhu varaikkum en tools (calculator, memory, search, movie) work aagum.");
       return;
     }
-    llmText(text, function(full){ streamed = true; setMsgBody(bubble, full); }, false,
+    llmText(text, function(full){ streamed = true; streamMsgBody(bubble, full); }, false,
       agent.systemPrompt + "\n\n" + caLangInstruction(agent.language))
       .then(function(full){ finish((full || "").trim() || smartReply(text)); })
       .catch(function(){ finish(smartReply(text)); });
