@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23000'/%3E%3Ccircle cx='60' cy='60' r='46' fill='none' stroke='%23fff' stroke-width='5' stroke-dasharray='72 20 150 47'/%3E%3Ccircle cx='60' cy='60' r='32' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M55 44h22M66 44v26a10 10 0 0 1-20 0v-2' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />
 <title>Jarvis</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,6 +28,18 @@
     display:flex;align-items:center;gap:10px;}
   .logo{font-size:21px;white-space:nowrap;font-weight:800;letter-spacing:.5px;color:var(--blue);line-height:1;}
   .logo span{color:var(--cyan);}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;}
+  .jarvis-mark{display:block;flex:none;}
+  .brand .jarvis-mark{width:34px;height:34px;}
+  .drawer-title{display:flex;align-items:center;gap:9px;}
+  .drawer-title .jarvis-mark{width:28px;height:28px;}
+  .mark-ring-a,.mark-ring-b{transform-box:fill-box;transform-origin:center;}
+  .mark-ring-a{animation:markSpin 26s linear infinite;}
+  .mark-ring-b{animation:markSpinRev 18s linear infinite;}
+  .mark-core{animation:markPulse 3.2s ease-in-out infinite;}
+  @keyframes markSpin{to{transform:rotate(360deg)}}
+  @keyframes markSpinRev{to{transform:rotate(-360deg)}}
+  @keyframes markPulse{0%,100%{opacity:.82}50%{opacity:1}}
   .tagline{font-size:12.5px;color:var(--muted);margin-top:3px;}
   .top-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
   .dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none;
@@ -41,8 +53,12 @@
     stroke-linecap:round;stroke-linejoin:round;}
   .share-btn:active{opacity:.75;}
   @media (max-width:430px){
-    select.brain{max-width:138px;font-size:14px;padding:8px 6px;}
-    .logo{font-size:19px;}
+    select.brain{max-width:108px;font-size:14px;padding:8px 6px;}
+    .logo{font-size:18px;}
+    .top-in{gap:8px;}
+    .brand{gap:7px;}
+    .brand .jarvis-mark{width:28px;height:28px;}
+    .menu-btn,.share-btn{width:44px;height:44px;}
   }
   .share-toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);
     bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -337,16 +353,268 @@
   #agentStatus:empty,#movieStatus:empty,#caStatus:empty,#modelStatus:empty,
   #voiceStatus:empty,#agentCopyStatus:empty,#wipeStatus:empty{display:none;}
   .shortcut b{margin-bottom:0;}
+
+  /* login screen — ChatGPT madhiri, black/white */
+  .auth-overlay{position:fixed;inset:0;z-index:100;background:#000;overflow-y:auto;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px 18px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  .auth-overlay[hidden]{display:none;}
+  body.auth-open{overflow:hidden;}
+  body.auth-open header.top,body.auth-open .wrap,body.auth-open .drawer,
+  body.auth-open .drawer-overlay{display:none;}
+  .auth-box{width:min(420px,100%);text-align:center;}
+  .auth-brand{margin-bottom:36px;}
+  .auth-brand .jarvis-mark{width:116px;height:116px;margin:0 auto 18px;
+    filter:drop-shadow(0 0 18px rgba(255,255,255,.28));}
+  .auth-logo{font-size:46px;font-weight:800;letter-spacing:1px;line-height:1.1;
+    animation:authGlow 3.6s ease-in-out 1.1s infinite;}
+  .auth-logo .ltr{display:inline-block;opacity:0;transform:translateY(16px);
+    filter:blur(6px);animation:ltrIn .7s cubic-bezier(.2,.7,.2,1) forwards;}
+  .auth-logo .ltr:nth-child(1){animation-delay:.15s}
+  .auth-logo .ltr:nth-child(2){animation-delay:.27s}
+  .auth-logo .ltr:nth-child(3){animation-delay:.39s}
+  .auth-logo .ltr:nth-child(4){animation-delay:.51s}
+  .auth-logo .ltr:nth-child(5){animation-delay:.63s}
+  .auth-logo .ltr:nth-child(6){animation-delay:.75s}
+  @keyframes ltrIn{to{opacity:1;transform:none;filter:blur(0)}}
+  @keyframes authGlow{0%,100%{text-shadow:0 0 0 rgba(255,255,255,0)}
+    50%{text-shadow:0 0 22px rgba(255,255,255,.45)}}
+  .auth-rule{width:64px;height:2px;margin:16px auto 0;border-radius:2px;background:#fff;
+    transform:scaleX(0);animation:ruleIn .8s cubic-bezier(.2,.7,.2,1) .95s forwards;}
+  @keyframes ruleIn{to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){
+    .auth-logo,.auth-logo .ltr,.auth-rule,.mark-ring-a,.mark-ring-b,.mark-core{animation:none}
+    .auth-logo .ltr{opacity:1;transform:none;filter:none}
+    .auth-rule{transform:none}
+  }
+  .auth-box .field{text-align:left;margin-bottom:14px;}
+  .auth-box .field input{background:var(--card);border-radius:14px;padding:15px 16px;min-height:54px;}
+  .auth-pw{position:relative;}
+  .auth-pw input{padding-right:86px;}
+  .auth-show{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    background:transparent;border:none;color:var(--muted);font-size:13.5px;font-weight:700;
+    padding:10px 12px;min-height:44px;}
+  .auth-error{color:var(--red);font-size:14.5px;line-height:1.55;margin:0 0 14px;text-align:left;}
+  .auth-error:empty{display:none;}
+  .auth-main{min-height:56px;font-size:17px;border-radius:999px;}
+  .auth-toggle{background:none;border:none;color:#fff;font-size:15px;font-weight:600;
+    padding:14px 10px 6px;min-height:48px;}
+  .auth-toggle span{text-decoration:underline;text-underline-offset:3px;}
+  .auth-or{display:flex;align-items:center;gap:14px;color:var(--faint);
+    font-size:13.5px;margin:20px 0;}
+  .auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line);}
+  .auth-guest{min-height:54px;border-radius:999px;font-size:16px;}
+
+  /* first-open permissions — login/guest apram oru vaati, Settings-la thirumba */
+  .onboard-overlay{position:fixed;inset:0;z-index:95;background:#000;overflow-y:auto;
+    padding:26px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  .onboard-overlay[hidden]{display:none;}
+  body.onboard-open{overflow:hidden;}
+  body.onboard-open header.top,body.onboard-open .wrap,body.onboard-open .drawer,
+  body.onboard-open .drawer-overlay{display:none;}
+  .onboard-box{width:min(560px,100%);margin:0 auto;}
+  .onboard-brand{text-align:center;margin-bottom:22px;}
+  .onboard-brand .jarvis-mark{width:78px;height:78px;margin:0 auto 12px;
+    filter:drop-shadow(0 0 16px rgba(255,255,255,.28));}
+  .onboard-brand h2{margin:0 0 8px;font-size:27px;line-height:1.25;}
+  .onboard-brand p{margin:0;color:var(--muted);font-size:15px;line-height:1.55;}
+  .onboard-progress{color:var(--faint);font-size:13px;font-weight:700;
+    text-align:center;margin:0 0 14px;}
+  .onboard-card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px;margin-bottom:12px;}
+  .onboard-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+  .onboard-icon{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#000;
+    display:flex;align-items:center;justify-content:center;}
+  .onboard-icon svg{width:24px;height:24px;fill:none;stroke:#000;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .onboard-head b{flex:1;min-width:0;font-size:16.5px;line-height:1.35;}
+  .onboard-status{flex:none;border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;font-size:12.5px;font-weight:800;color:var(--muted);background:var(--bg2);}
+  .onboard-status.ok{color:#000;background:#fff;border-color:#fff;}
+  .onboard-status.bad{color:#fff;border-color:var(--red);}
+  .onboard-status.skip{color:#000;background:#d4d4d4;border-color:#d4d4d4;}
+  .perm-status.skip{color:#000;background:#d4d4d4;border-color:#d4d4d4;}
+  .onboard-desc{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 12px;}
+  .onboard-msg{font-size:13.5px;line-height:1.55;color:var(--muted);margin:10px 0 0;}
+  .onboard-msg:empty{display:none;}
+  .onboard-btns{display:flex;gap:9px;flex-wrap:wrap;}
+  .onboard-btns .btn{flex:1;min-width:132px;width:auto;padding:12px 14px;font-size:15px;
+    border-radius:999px;min-height:50px;}
+  .drive-warning{background:#1a1a1a;border:1.5px solid #fff;border-radius:18px;
+    padding:18px;margin:16px 0 12px;scroll-margin-bottom:120px;}
+  .drive-warning[hidden]{display:none;}
+  .drive-warning h3{margin:0 0 8px;font-size:17px;}
+  .drive-warning p{margin:0 0 14px;color:#e8e8e8;font-size:14.5px;line-height:1.6;}
+  .drive-warning .btn{min-height:52px;border-radius:999px;font-size:15.5px;}
+  .drive-warning .btn + .btn{margin-top:9px;}
+  .onboard-foot{position:sticky;bottom:0;background:rgba(0,0,0,.97);
+    padding:12px 0 calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    margin-top:16px;}
+  .onboard-foot .btn{min-height:56px;border-radius:999px;font-size:17px;}
+  .onboard-foot p{margin:9px 0 0;text-align:center;color:var(--faint);
+    font-size:13px;line-height:1.5;}
+
+  /* header brand fit — chinna screen-la overlap aagaama */
+  .brand{flex:none;}
+  @media (max-width:560px){
+    select.brain{max-width:118px;}
+    .menu-btn,.share-btn{width:44px;height:44px;}
+  }
+  @media (max-width:430px){ select.brain{max-width:108px;} }
+  @media (max-width:340px){
+    select.brain{max-width:84px;}
+    .top-in{gap:6px;}
+  }
 </style>
 </head>
 <body>
+
+<!-- LOGIN — first open-la varum; login / guest choose panna apram varadhu -->
+<div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-box">
+    <div class="auth-brand"><svg class="jarvis-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="mark-ring-a"><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="84 22 176 45"/></g><g class="mark-ring-b"><circle cx="60" cy="60" r="40" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 14 120 107"/></g><circle class="mark-core" cx="60" cy="60" r="29" fill="#0a0a0a" stroke="#fff" stroke-opacity=".85" stroke-width="1.5"/><path d="M55 44h22M66 44v26a10 10 0 0 1-20 0v-2" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="60" cy="8" r="3.5" fill="#fff"/></svg>
+      <div class="auth-logo" id="authTitle" aria-label="Jarvis"><span class="ltr" aria-hidden="true">J</span><span class="ltr" aria-hidden="true">a</span><span class="ltr" aria-hidden="true">r</span><span class="ltr" aria-hidden="true">v</span><span class="ltr" aria-hidden="true">i</span><span class="ltr" aria-hidden="true">s</span></div>
+      <div class="auth-rule" aria-hidden="true"></div>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field"><label for="authEmail">Email</label>
+        <input id="authEmail" type="email" autocomplete="email" autocapitalize="off"
+          spellcheck="false" placeholder="unga@email.com"></div>
+      <div class="field"><label for="authPassword">Password</label>
+        <div class="auth-pw">
+          <input id="authPassword" type="password" autocomplete="current-password"
+            placeholder="Password podunga">
+          <button type="button" class="auth-show" id="authShowBtn" aria-label="Password kaattu">Kaattu</button>
+        </div></div>
+      <p class="auth-error" id="authError" aria-live="polite"></p>
+      <button type="submit" class="btn auth-main" id="authSubmitBtn">Login pannu</button>
+    </form>
+    <button type="button" class="auth-toggle" id="authToggleBtn">Account illaya? <span>Account create pannu</span></button>
+    <div class="auth-or">illa</div>
+    <button type="button" class="btn secondary auth-guest" id="authGuestBtn">Guest-ah use pannu</button>
+  </div>
+</div>
+<script>
+/* login / guest already choose pannirundha login screen kaataadha (flash varama) */
+(function(){
+  var session = null;
+  try{ session = localStorage.getItem("jarvis_session"); }catch(e){}
+  if (!session){ try{ session = sessionStorage.getItem("jarvis_session"); }catch(e){} }
+  if (session){
+    document.getElementById("authOverlay").hidden = true;
+  } else {
+    document.body.classList.add("auth-open");
+  }
+  /* Guest: reload pannaama udane ulla po — phone-la session save aagalanaalum
+     thirumba login screen-la maataadhu. Main script error aanalum idhu work aagum. */
+  document.getElementById("authGuestBtn").addEventListener("click", function(){
+    try{ localStorage.setItem("jarvis_session", "guest"); }catch(e){}
+    try{ sessionStorage.setItem("jarvis_session", "guest"); }catch(e){}
+    document.getElementById("authOverlay").hidden = true;
+    document.body.classList.remove("auth-open");
+  });
+})();
+</script>
+
+<!-- PERMISSIONS — login/guest apram first time; Settings-la thirumba open pannalam -->
+<div class="onboard-overlay" id="onboardOverlay" role="dialog" aria-modal="true"
+  aria-labelledby="onboardTitle" hidden>
+  <div class="onboard-box">
+    <div class="onboard-brand">
+      <svg class="jarvis-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="mark-ring-a"><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="84 22 176 45"/></g><g class="mark-ring-b"><circle cx="60" cy="60" r="40" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 14 120 107"/></g><circle class="mark-core" cx="60" cy="60" r="29" fill="#0a0a0a" stroke="#fff" stroke-opacity=".85" stroke-width="1.5"/><path d="M55 44h22M66 44v26a10 10 0 0 1-20 0v-2" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="60" cy="8" r="3.5" fill="#fff"/></svg>
+      <h2 id="onboardTitle">Permissions</h2>
+      <p>Jarvis full-ah work aaga indha permissions venum. Ovvoru card-layum
+        <b>Allow</b> illa <b>Skip</b> choose pannunga — apram Settings-layum maathalam.</p>
+    </div>
+    <p class="onboard-progress" id="onboardProgress">0 / 5 mudinjiduchu</p>
+
+    <div class="onboard-card" data-onboard="mic">
+      <div class="onboard-head">
+        <span class="onboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+        <b>Microphone</b><span class="onboard-status" id="obStatus-mic">Not asked</span>
+      </div>
+      <p class="onboard-desc">Voice-la pesi kelvi kekka mic venum. Allow kudutha phone permission popup varum.</p>
+      <div class="onboard-btns">
+        <button type="button" class="btn" data-ob-allow="mic">Allow pannu</button>
+        <button type="button" class="btn secondary" data-ob-skip="mic">Skip</button>
+      </div>
+      <p class="onboard-msg" id="obMsg-mic" aria-live="polite"></p>
+    </div>
+
+    <div class="onboard-card" data-onboard="camera">
+      <div class="onboard-head">
+        <span class="onboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+        <b>Camera</b><span class="onboard-status" id="obStatus-camera">Not asked</span>
+      </div>
+      <p class="onboard-desc">Camera-la photo eduthu Jarvis-kittta kekka camera venum. Allow kudutha phone permission popup varum.</p>
+      <div class="onboard-btns">
+        <button type="button" class="btn" data-ob-allow="camera">Allow pannu</button>
+        <button type="button" class="btn secondary" data-ob-skip="camera">Skip</button>
+      </div>
+      <p class="onboard-msg" id="obMsg-camera" aria-live="polite"></p>
+    </div>
+
+    <div class="onboard-card" data-onboard="photos">
+      <div class="onboard-head">
+        <span class="onboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5-9 9"/></svg></span>
+        <b>Photos</b><span class="onboard-status" id="obStatus-photos">Not asked</span>
+      </div>
+      <p class="onboard-desc">Photo attach panna photos picker venum. Allow kudutha picker open aagum — neenga choose panna photo mattum dhaan Jarvis paakum.</p>
+      <div class="onboard-btns">
+        <button type="button" class="btn" data-ob-allow="photos">Allow pannu</button>
+        <button type="button" class="btn secondary" data-ob-skip="photos">Skip</button>
+      </div>
+      <p class="onboard-msg" id="obMsg-photos" aria-live="polite"></p>
+    </div>
+
+    <div class="onboard-card" data-onboard="storage">
+      <div class="onboard-head">
+        <span class="onboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span>
+        <b>Device Storage</b><span class="onboard-status" id="obStatus-storage">Not asked</span>
+      </div>
+      <p class="onboard-desc">Unga chat, memory, settings indha phone / browser storage-laye save aaga permission venum. Allow kudutha browser-kittta permanent storage kekkum.</p>
+      <div class="onboard-btns">
+        <button type="button" class="btn" data-ob-allow="storage">Allow pannu</button>
+        <button type="button" class="btn secondary" data-ob-skip="storage">Skip</button>
+      </div>
+      <p class="onboard-msg" id="obMsg-storage" aria-live="polite"></p>
+    </div>
+
+    <div class="onboard-card" data-onboard="drive">
+      <div class="onboard-head">
+        <span class="onboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 8.5 4.2 4.2 0 0 1 17.5 18z"/></svg></span>
+        <b>Google Drive Storage</b><span class="onboard-status" id="obStatus-drive">Not asked</span>
+      </div>
+      <p class="onboard-desc">Unga Google Drive-la Jarvis backup save panna connect pannunga. Phone maathinaalum unga memory safe-ah irukkum.</p>
+      <div class="onboard-btns">
+        <button type="button" class="btn" data-ob-allow="drive">Google Drive connect pannu</button>
+        <button type="button" class="btn secondary" data-ob-skip="drive">Skip</button>
+      </div>
+      <p class="onboard-msg" id="obMsg-drive" aria-live="polite"></p>
+    </div>
+
+    <div class="drive-warning" id="driveWarning" role="alert" hidden>
+      <h3>⚠ Warning</h3>
+      <p>Google Drive permission allow pannala — unga chat/memory indha device
+        storage-laye save aagum. Phone maathina / browser data clear panna data pogalam.</p>
+      <button type="button" class="btn" id="driveWarnConnectBtn">Google Drive connect pannu</button>
+      <button type="button" class="btn secondary" id="driveWarnDeviceBtn">Device storage-laye continue pannu</button>
+    </div>
+
+    <div class="onboard-foot">
+      <button type="button" class="btn" id="onboardContinueBtn">Continue — Jarvis open pannu</button>
+      <p id="onboardFootNote">Ipo storage: Device storage</p>
+    </div>
+    <input type="file" id="onboardPhotoInput" accept="image/*" hidden>
+  </div>
+</div>
 
 <header class="top">
   <div class="top-in">
     <button class="menu-btn" id="menuBtn" aria-label="Menu open pannu" aria-expanded="false" aria-controls="drawer">
       <i></i><i></i><i></i>
     </button>
-    <div class="logo">Jarvis</div>
+    <div class="brand"><svg class="jarvis-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="mark-ring-a"><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="84 22 176 45"/></g><g class="mark-ring-b"><circle cx="60" cy="60" r="40" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 14 120 107"/></g><circle class="mark-core" cx="60" cy="60" r="29" fill="#0a0a0a" stroke="#fff" stroke-opacity=".85" stroke-width="1.5"/><path d="M55 44h22M66 44v26a10 10 0 0 1-20 0v-2" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="60" cy="8" r="3.5" fill="#fff"/></svg><div class="logo">Jarvis</div></div>
     <div class="top-right">
       <button class="share-btn" id="shareBtn" aria-label="Jarvis share pannu" title="Jarvis share pannu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg>
@@ -364,7 +632,7 @@
 <div class="drawer-overlay" id="drawerOverlay"></div>
 <aside class="drawer" id="drawer" aria-label="Jarvis menu" aria-hidden="true" inert>
   <div class="drawer-head">
-    <div class="drawer-title">Jarvis</div>
+    <div class="drawer-title"><svg class="jarvis-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="mark-ring-a"><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="84 22 176 45"/></g><g class="mark-ring-b"><circle cx="60" cy="60" r="40" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 14 120 107"/></g><circle class="mark-core" cx="60" cy="60" r="29" fill="#0a0a0a" stroke="#fff" stroke-opacity=".85" stroke-width="1.5"/><path d="M55 44h22M66 44v26a10 10 0 0 1-20 0v-2" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="60" cy="8" r="3.5" fill="#fff"/></svg><span>Jarvis</span></div>
     <button class="drawer-close" id="drawerClose" aria-label="Menu close pannu">✕</button>
   </div>
   <nav class="modules" id="moduleNav">
@@ -384,6 +652,7 @@
   <div class="drawer-foot">
     <button class="mod" id="drawerShareBtn"><span class="mod-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg></span><span class="mod-label">Jarvis Share pannu</span></button>
     <button class="mod" data-view="settings" style="margin-top:6px"><span class="mod-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="mod-label">Settings</span></button>
+    <div class="drawer-status" id="drawerAccount" style="padding-top:12px">Guest</div>
     <div class="drawer-status"><span class="dot" id="netDot" title="Online status"></span><span id="netStatusText">Online</span></div>
   </div>
 </aside>
@@ -883,11 +1152,23 @@
     <div class="card help-cat">
       <h3>Settings</h3>
       <ul class="tips">
-        <li><b>Permissions:</b> Microphone, Voice, Photos, Camera — ellame Settings mela irukkum. Endha row illa status button tap pannalum <b>Allow / Deny</b> popup varum. Allow kudutha phone permission-um kekkum; Deny kudutha feature OFF aagum, thirumba tap panni maathalam.</li>
+        <li><b>Permissions:</b> login / guest apram first time <b>Microphone, Camera, Photos, Device Storage, Google Drive</b> permission screen varum — ovvonnulayum Allow / Skip choose pannalam. Apram ellame Settings-layum irukkum; row tap panna <b>Allow / Deny</b> popup varum. <b>Permissions setup thirumba paaru</b> tap panna andha screen thirumba varum.</li>
+        <li><b>Google Drive:</b> connect pannalana chat/memory <b>device storage-laye</b> save aagum — phone maathina / browser data clear panna data pogalam nu warning varum. Drive connect panna owner Google Cloud Client ID Settings-la set pannanum.</li>
         <li><b>Photos:</b> Settings-la illa chat type bar-la <b>+</b> tap panni photo choose / camera-la edu — preview vandhu send panna attach aagum.</li>
         <li>Voice reply, mic language, reading speed, text size, clear chat — ellame Settings-la maathalam.</li>
+        <li><b>Account:</b> first open-la email + password vachi login illa account create pannalam, illa <b>Guest-ah use pannu</b> tap panni login illamaye use pannalam. Ipo login indha phone-laye save aagum (server login future-la varum); ovvoru email-kum thani chat/memory irukkum. Settings → Account-la email paakalam, Logout-um pannalam — logout panna data delete aagadhu.</li>
         <li>Mela iruka brain selector-la Auto / Smart / Real AI model / Cloud API choose pannalam.</li>
         <li>Online / offline status ☰ menu keezha theriyum. Offline-layum Smart Brain ready.</li>
+      </ul>
+    </div>
+
+    <div class="card help-cat">
+      <h3>Cloudflare Free Brain</h3>
+      <ul class="tips">
+        <li><b>API key-um poda venam, Power Model download-um venam, URL-um poda venam</b> — free brain default-ah ready, periya kelvi-ku answer pannum. Mela <b>Auto brain</b> vechukungo.</li>
+        <li><b>Owner setup:</b> ☰ menu → <b>Settings → Cloudflare Free Brain</b>-la full steps irukku — Cloudflare free account → Worker create → <b>Worker code copy pannu</b> tap panni code paste → <b>Workers AI binding (AI)</b> add → Deploy → Worker URL-a Jarvis-la paste panni <b>Save + Test</b>.</li>
+        <li>Free daily quota mudinja answer stop aagama <b>Smart Brain / web search</b> answer varum; nalai quota thirumba varum. Bill varadhu.</li>
+        <li>Greeting, calculation, memory, weather, search ellame pazhaiya madhiri dhaan — periya kelvi mattum free brain-ku pogum.</li>
       </ul>
     </div>
 
@@ -917,8 +1198,20 @@
   <!-- SETTINGS -->
   <section class="view" id="view-settings">
     <div class="card">
+      <h2>Account</h2>
+      <p class="muted small" style="margin-top:0" id="accountStatus">Guest-ah use pandringa.</p>
+      <div class="agent-actions">
+        <button class="btn" id="accountLoginBtn">Email vachi login pannu</button>
+        <button class="btn secondary" id="accountLogoutBtn" hidden>Logout pannu</button>
+      </div>
+      <p class="small muted" style="margin-bottom:0">Ipo login indha phone-laye save aagum — server login future-la varum.
+        Ovvoru email-kum thani chat, memory, settings irukkum. Logout panna unga data delete aagadhu,
+        thirumba login panna appadiye varum. Guest data-um appadiye irukkum.</p>
+    </div>
+
+    <div class="card">
       <h2>Permissions</h2>
-      <p class="muted small" style="margin-top:0">Endha permission row-a tap pannalum <b>Allow / Deny</b> popup varum. Allow kudutha phone/browser permission-um kekkum. Maathanumna row-a thirumba tap pannunga.</p>
+      <p class="muted small" style="margin-top:0">Microphone, Camera, Photos, Device Storage, Google Drive — endha permission row-a tap pannalum <b>Allow / Deny</b> popup varum. Allow kudutha phone/browser permission-um kekkum. Maathanumna row-a thirumba tap pannunga.</p>
 
       <div class="perm-row" data-perm="mic">
         <div class="perm-head"><b>Microphone</b><button type="button" class="perm-status" id="permMicStatus" aria-label="Microphone permission maathu">Not asked</button></div>
@@ -962,8 +1255,50 @@
         <p class="perm-msg" id="permCameraMsg"></p>
       </div>
 
+      <div class="perm-row" data-perm="storage">
+        <div class="perm-head"><b>Device Storage</b><button type="button" class="perm-status" id="permStorageStatus" aria-label="Device storage permission maathu">Not asked</button></div>
+        <p class="perm-desc">Chat, memory, settings indha phone / browser storage-la save aagum. Row tap panni Allow kudutha browser-kittta permanent storage kekkum.</p>
+        <div class="perm-btns">
+          <button class="btn" id="permStorageBtn">Storage permission kelu</button>
+        </div>
+        <p class="perm-msg" id="permStorageMsg"></p>
+      </div>
+
+      <div class="perm-row" data-perm="drive">
+        <div class="perm-head"><b>Google Drive Storage</b><button type="button" class="perm-status" id="permDriveStatus" aria-label="Google Drive permission maathu">Not asked</button></div>
+        <p class="perm-desc">Unga Google Drive-la Jarvis backup save pannalam. Connect pannalana data indha device storage-laye irukkum — phone maathina / browser data clear panna data pogalam.</p>
+        <div class="perm-btns">
+          <button class="btn" id="permDriveBtn">Google Drive connect pannu</button>
+        </div>
+        <p class="perm-msg" id="permDriveMsg"></p>
+      </div>
+
       <input type="file" id="photoInput" accept="image/*" hidden>
       <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+      <button class="mini setting-btn" id="reopenOnboardBtn" style="margin-top:14px">Permissions setup thirumba paaru</button>
+    </div>
+
+    <div class="card">
+      <h2>Google Drive Storage</h2>
+      <p class="muted small" style="margin-top:0" id="storageModeStatus">Ipo storage: Device storage</p>
+      <div class="agent-actions">
+        <button class="btn" id="driveConnectBtn">Google Drive connect pannu</button>
+        <button class="btn secondary" id="driveDisconnectBtn" hidden>Drive disconnect pannu</button>
+      </div>
+      <p class="small muted" id="driveSetupStatus" aria-live="polite"></p>
+      <div class="field" style="margin-top:14px"><label for="driveClientIdInput">Google Client ID (owner setup)</label>
+        <input id="driveClientIdInput" type="text" autocomplete="off" autocapitalize="off"
+          spellcheck="false" placeholder="xxxx.apps.googleusercontent.com"></div>
+      <div class="agent-actions">
+        <button class="btn secondary" id="driveClientSaveBtn">Client ID save pannu</button>
+        <button class="btn secondary" id="driveClientRemoveBtn">Client ID remove pannu</button>
+      </div>
+      <ul class="tips" style="margin-top:14px">
+        <li><b>Owner setup (oru vaati):</b> browser-la <b>console.cloud.google.com</b> open pannunga → pudhu <b>project</b> create pannunga → <b>APIs &amp; Services → Library</b>-la <b>Google Drive API</b> Enable pannunga.</li>
+        <li><b>OAuth consent screen</b> setup pannunga, apram <b>Credentials → Create credentials → OAuth client ID → Web application</b> choose pannunga.</li>
+        <li><b>Authorized JavaScript origins</b>-la Jarvis site address podunga (example: <code>https://thedevill01.github.io</code>). Apram vandha <b>Client ID</b>-a copy panni mela paste panni Save pannunga. Client secret thevai illa, yaarukum anupaadhinga.</li>
+        <li>Client ID save pannalana <b>Google Drive connect</b> work aagadhu — app device storage-laye continue aagum. Ella public users-um use panna Google app verification kekkalam.</li>
+      </ul>
     </div>
 
     <div class="card">
@@ -978,6 +1313,48 @@
         <button class="mini setting-btn" id="textSizeToggle">Text size: Normal</button></div>
       <div class="field"><label>Chat</label>
         <button class="mini setting-btn" id="clearChatBtn">Clear chat</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Cloudflare Free Brain</h2>
+      <p class="muted small" style="margin-top:0">Free brain default-ah ready-ah irukku —
+        <b>API key-um poda thevai illa, URL-um poda thevai illa</b>. Periya kelvi-ku
+        Cloudflare free brain answer pannum. Mela <b>Auto brain</b> vechukungo.
+        Free daily quota mudinja Jarvis <b>Smart Brain / web search</b>-ku fallback aagum, bill varadhu.
+        Venuma keezha URL-a maathalam, illa remove panni free brain-a off pannalam.</p>
+      <div class="field"><label for="workerUrlInput">Jarvis Brain Server URL</label>
+        <input id="workerUrlInput" type="url" autocomplete="off" autocapitalize="off"
+          spellcheck="false" placeholder="https://jarvis.ragala-gr.workers.dev"></div>
+      <div class="agent-actions">
+        <button class="btn" id="workerSaveBtn">URL save pannu</button>
+        <button class="btn secondary" id="workerTestBtn">Test pannu</button>
+        <button class="btn secondary" id="workerRemoveBtn">URL remove pannu</button>
+      </div>
+      <p class="small muted" id="workerStatus" aria-live="polite"></p>
+      <ul class="tips" style="margin-top:14px">
+        <li><b>Owner setup (oru vaati):</b> <b>cloudflare.com</b>-la free account create pannunga →
+          <b>Workers &amp; Pages → Create → Worker</b> → peru <b>jarvis-brain</b> → <b>Deploy</b>.</li>
+        <li><b>Worker code copy pannu</b> button tap panni code-a copy pannunga → Cloudflare-la
+          <b>Edit code</b> → full code-a paste pannunga → <b>Deploy</b>.
+          Code file venumna <b>Worker code download</b> tap pannunga.</li>
+        <li>Apram Worker → <b>Settings → Bindings → Add → Workers AI</b> →
+          variable name exact-ah <b>AI</b> nu podunga → <b>Deploy</b>.
+          Indha binding illana brain work aagadhu.</li>
+        <li>Worker URL-a copy panni (<code>https://jarvis-brain.….workers.dev</code>)
+          mela paste panni <b>URL save pannu</b> → <b>Test pannu</b> tap pannunga.
+          Test success-na kelvi direct-ah kelunga — periya answer free brain-la varum.</li>
+        <li>Default URL ella user-kum ready — pudhu user-kum API key / URL podaama
+          free brain work aagum. Neenga URL maathina illa remove panna, andha choice
+          indha phone-laye save aagum.</li>
+        <li><b>Test mode:</b> ipo Worker code-la <b>CORS ellame allow</b> pannirukku —
+          enga irundhum Jarvis open panni test pannalam. <b>Minute-ku 20 kelvi limit</b>
+          apdiye irukku. Ellam ready aanadhum <b>thedevill01.github.io mattum allow
+          panna lock pannanum</b>, illana Worker URL theriyura yaarum free quota use pannalam.</li>
+      </ul>
+      <div class="agent-actions" style="margin-top:14px">
+        <button class="btn secondary" id="workerCopyBtn">Worker code copy pannu</button>
+        <button class="btn secondary" id="workerDownloadBtn">Worker code download</button>
+      </div>
     </div>
 
     <div class="card">
@@ -1064,11 +1441,64 @@
 
 <script>
 "use strict";
-/* ============ storage ============ */
+/* ============ account / login (ipo indha phone-laye; server future-la) ============
+   Account email + password hash mattum device-la save aagum (plain password illa).
+   Ovvoru email-kum thani data namespace; guest = pazhaya keys appadiye,
+   adhanaala existing user data onnum pogadhu. */
+function authHashStr(str, seed){
+  var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (var i = 0; i < str.length; i++){
+    var ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+}
+function authAccounts(){
+  try{ return JSON.parse(localStorage.getItem("jarvis_accounts") || "{}") || {}; }
+  catch(e){ return {}; }
+}
+var authSession = null;
+try{ authSession = localStorage.getItem("jarvis_session"); }catch(e){}
+if (!authSession){ try{ authSession = sessionStorage.getItem("jarvis_session"); }catch(e){} }
+var authEmail = "";
+if (authSession && authSession !== "guest" && authAccounts()[authSession]) authEmail = authSession;
+var LS_NS = authEmail ? "u" + authHashStr(authEmail, 7) + "_" : "";
+function authSalt(){
+  try{
+    var a = new Uint8Array(16);
+    crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function(b){
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  }catch(e){
+    return authHashStr(String(Date.now()) + Math.random(), 99);
+  }
+}
+function authFallbackHash(data){
+  var h = data;
+  for (var i = 0; i < 4000; i++) h = authHashStr(h + "::" + data, i);
+  return "fb:" + h;
+}
+function authHashPassword(password, salt, algo){
+  var data = salt + "::" + password;
+  if (algo === "fb" || !(window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder)){
+    return Promise.resolve(authFallbackHash(data));
+  }
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(data)).then(function(buf){
+    return "s256:" + Array.prototype.map.call(new Uint8Array(buf), function(b){
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  }).catch(function(){ return authFallbackHash(data); });
+}
+
+/* ============ storage (per-account namespace) ============ */
 var LS = {
-  get: function(k, d){ try{ var v = localStorage.getItem("myai2_"+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
-  set: function(k, v){ try{ localStorage.setItem("myai2_"+k, JSON.stringify(v)); }catch(e){} },
-  del: function(k){ try{ localStorage.removeItem("myai2_"+k); }catch(e){} }
+  get: function(k, d){ try{ var v = localStorage.getItem("myai2_"+LS_NS+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set: function(k, v){ try{ localStorage.setItem("myai2_"+LS_NS+k, JSON.stringify(v)); }catch(e){} },
+  del: function(k){ try{ localStorage.removeItem("myai2_"+LS_NS+k); }catch(e){} }
 };
 var facts = LS.get("facts", []);          // [{text, ts}]
 var notes = LS.get("notes", []);          // [{title, body, ts}]
@@ -1078,7 +1508,7 @@ var settings = LS.get("settings", { tts:false, lang:"ta-IN", brain:"auto" });
 if (!settings.readSpeed) settings.readSpeed = "slow";
 if (!settings.textSize) settings.textSize = "normal";
 if (!settings.perms) settings.perms = {};
-["mic","voice","photos","camera"].forEach(function(k){
+["mic","voice","photos","camera","storage","drive"].forEach(function(k){
   if (!settings.perms[k]) settings.perms[k] = "";
 });
 
@@ -1422,7 +1852,13 @@ var PERM_INFO = {
     icon: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5-9 9"/></svg>' },
   camera: { title: "Jarvis-ku Camera access allow pannalama?",
     desc: "Camera-la photo edukka camera use pannum. Allow kudutha phone camera permission kekkum, apram camera open aagum.",
-    icon: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' }
+    icon: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' },
+  storage: { title: "Jarvis-ku Device Storage access allow pannalama?",
+    desc: "Chat, memory, settings indha phone / browser storage-la save aagum. Allow kudutha browser-kittta permanent storage kekkum.",
+    icon: '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>' },
+  drive: { title: "Jarvis-ku Google Drive access allow pannalama?",
+    desc: "Unga Google Drive-la Jarvis backup save pannum. Allow kudutha Google login / permission popup varum. Deny kudutha data indha device storage-laye irukkum.",
+    icon: '<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 8.5 4.2 4.2 0 0 1 17.5 18z"/></svg>' }
 };
 var permPopupType = null, permAfterAllow = null, permReturnFocus = null;
 function openPermPopup(type, afterAllow){
@@ -1471,6 +1907,8 @@ document.querySelectorAll(".perm-row[data-perm]").forEach(function(row){
 });
 
 function permAllow(type){
+  if (type === "storage") return requestStoragePermission();
+  if (type === "drive") return connectDrive("settings");
   savePerm(type, "allowed");
   if (type === "mic") return requestMicPermission();
   if (type === "voice"){
@@ -1506,7 +1944,14 @@ function permDeny(type){
     setPermStatus("permCameraStatus", "Denied", "bad");
     $("permCameraMsg").textContent = "Neenga Deny pannitinga — camera OFF. Maathanumna Camera row-a thirumba tap panni Allow kudunga.";
     if (pendingPhoto && lastPhotoSource === "camera") setPendingPhoto(null, null);
+  } else if (type === "storage"){
+    storageSync();
+    $("permStorageMsg").textContent = "Neenga Deny pannitinga — permanent storage kekkala. Chat/memory indha device storage-laye save aagum, browser data clear panna pogalam.";
+  } else if (type === "drive"){
+    driveSync();
+    $("permDriveMsg").textContent = "⚠ Google Drive permission allow pannala — unga chat/memory indha device storage-laye save aagum. Phone maathina / browser data clear panna data pogalam.";
   }
+  onboardSync();
 }
 
 function requestMicPermission(){
@@ -1526,6 +1971,7 @@ function requestMicPermission(){
     return true;
   }).catch(function(err){
     micGranted = false;
+    savePerm("mic", "denied");
     setPermStatus("permMicStatus", "Denied", "bad");
     $("permMicMsg").textContent = MIC_DENIED_MSG +
       (err && err.name ? " (" + err.name + ")" : "");
@@ -1610,17 +2056,19 @@ function requestCameraPermission(){
 
 /* photos: picker / camera vazhiya permission, select panna attach */
 var pendingPhoto = null; /* {name, url} */
+function permStatusLabel(v){
+  return v === "allowed" ? "Allowed" : v === "denied" ? "Denied" :
+    v === "skipped" ? "Skipped" : "Not asked";
+}
+function permStatusKind(v){
+  return v === "allowed" ? "ok" : v === "denied" ? "bad" :
+    v === "skipped" ? "skip" : "";
+}
 function refreshPhotoPermStatus(){
-  setPermStatus("permPhotoStatus",
-    settings.perms.photos === "allowed" ? "Allowed" :
-    (settings.perms.photos === "denied" ? "Denied" : "Not asked"),
-    settings.perms.photos === "allowed" ? "ok" :
-    (settings.perms.photos === "denied" ? "bad" : ""));
-  setPermStatus("permCameraStatus",
-    settings.perms.camera === "allowed" ? "Allowed" :
-    (settings.perms.camera === "denied" ? "Denied" : "Not asked"),
-    settings.perms.camera === "allowed" ? "ok" :
-    (settings.perms.camera === "denied" ? "bad" : ""));
+  setPermStatus("permPhotoStatus", permStatusLabel(settings.perms.photos),
+    permStatusKind(settings.perms.photos));
+  setPermStatus("permCameraStatus", permStatusLabel(settings.perms.camera),
+    permStatusKind(settings.perms.camera));
 }
 function setPendingPhoto(name, url){
   pendingPhoto = url ? { name: name, url: url } : null;
@@ -1677,12 +2125,449 @@ $("attachRemove").addEventListener("click", function(){ setPendingPhoto(null, nu
 if (settings.perms.mic === "denied"){
   setPermStatus("permMicStatus", "Denied", "bad");
   $("permMicMsg").textContent = "Mic Deny pannirukkinga — mic OFF. Maathanumna Microphone row-a tap panni Allow kudunga.";
+} else if (settings.perms.mic === "skipped"){
+  setPermStatus("permMicStatus", "Skipped", "skip");
+  $("permMicMsg").textContent = "Mic Skip pannirukkinga. Venumna Microphone row-a tap panni Allow kudunga.";
+} else if (settings.perms.mic === "allowed"){
+  setPermStatus("permMicStatus", "Allowed", "ok");
 }
 refreshPhotoPermStatus();
 if (settings.perms.photos === "denied")
   $("permPhotoMsg").textContent = "Photos Deny pannirukkinga — photos OFF. Maathanumna Photos row-a tap panni Allow kudunga.";
+else if (settings.perms.photos === "skipped")
+  $("permPhotoMsg").textContent = "Photos Skip pannirukkinga. Venumna Photos row-a tap panni Allow kudunga.";
 if (settings.perms.camera === "denied")
   $("permCameraMsg").textContent = "Camera Deny pannirukkinga — camera OFF. Maathanumna Camera row-a tap panni Allow kudunga.";
+else if (settings.perms.camera === "skipped")
+  $("permCameraMsg").textContent = "Camera Skip pannirukkinga. Venumna Camera row-a tap panni Allow kudunga.";
+
+/* ============ first-open permissions + device / Google Drive storage ============
+   Login/guest apram oru vaati (per account/device) permission screen varum;
+   Settings-la thirumba open pannalam. Drive connect aagala-na data device
+   storage-laye dhaan irukkum — fake sync illa. Drive connect aanadhum
+   unga Drive app-data folder-la real backup file save aagum. */
+var DRIVE_CLIENT_ID_DEFAULT = ""; /* owner Google Cloud Client ID inga podalam */
+var driveToken = "", driveTokenExpiry = 0, driveWarnShown = false;
+var onboardPhotoPending = false, gisLoadPromise = null;
+var OB_SETTINGS_MSG = { mic:"permMicMsg", camera:"permCameraMsg",
+  photos:"permPhotoMsg", storage:"permStorageMsg", drive:"permDriveMsg" };
+function obMsg(type, msg){
+  var el = $("obMsg-" + type); if (el) el.textContent = msg;
+  var s = $(OB_SETTINGS_MSG[type] || ""); if (s) s.textContent = msg;
+  if (type === "drive"){ var d = $("driveSetupStatus"); if (d) d.textContent = msg; }
+}
+function getDriveClientId(){
+  var saved = "";
+  try{ saved = localStorage.getItem("jarvis_drive_client_id") || ""; }catch(e){}
+  return (saved || DRIVE_CLIENT_ID_DEFAULT || "").trim();
+}
+function driveConnected(){ return !!(settings.driveConnected && settings.perms.drive === "allowed"); }
+function syncAllPermUI(){
+  refreshPhotoPermStatus();
+  setPermStatus("permStorageStatus", permStatusLabel(settings.perms.storage),
+    permStatusKind(settings.perms.storage));
+  if (driveConnected()){
+    setPermStatus("permDriveStatus", "Connected", "ok");
+  } else {
+    setPermStatus("permDriveStatus", permStatusLabel(settings.perms.drive),
+      permStatusKind(settings.perms.drive));
+  }
+  if (settings.perms.mic && !micGranted){
+    setPermStatus("permMicStatus", permStatusLabel(settings.perms.mic),
+      permStatusKind(settings.perms.mic));
+  }
+  var done = 0;
+  ["mic","camera","photos","storage","drive"].forEach(function(type){
+    var pill = $("obStatus-" + type); if (!pill) return;
+    var v = settings.perms[type] || "";
+    if (v) done++;
+    pill.textContent = (type === "drive" && driveConnected())
+      ? "Connected" : permStatusLabel(v);
+    pill.className = "onboard-status" +
+      ((type === "drive" && driveConnected()) ? " ok" :
+        (permStatusKind(v) ? " " + permStatusKind(v) : ""));
+  });
+  var prog = $("onboardProgress");
+  if (prog) prog.textContent = done + " / 5 mudinjiduchu";
+  var modeText = driveConnected()
+    ? "Ipo storage: Device storage + Google Drive backup" +
+      (settings.driveEmail ? " (" + settings.driveEmail + ")" : "") +
+      (settings.driveLastBackup
+        ? " • Last backup: " + new Date(settings.driveLastBackup).toLocaleString("en-IN")
+        : "") +
+      (driveToken ? "" : " • Backup thirumba anupa Drive connect pannunga")
+    : "Ipo storage: Device storage";
+  var sm = $("storageModeStatus"); if (sm) sm.textContent = modeText;
+  var foot = $("onboardFootNote"); if (foot) foot.textContent = modeText;
+  var disc = $("driveDisconnectBtn"); if (disc) disc.hidden = !driveConnected();
+  var driveBtn = document.querySelector('[data-ob-allow="drive"]');
+  if (driveBtn){
+    driveBtn.textContent = driveConnected()
+      ? "Google Drive connected ✓" : "Google Drive connect pannu";
+  }
+  if (driveConnected()){ var w = $("driveWarning"); if (w) w.hidden = true; }
+}
+function storageSync(){ syncAllPermUI(); }
+function driveSync(){ syncAllPermUI(); }
+function onboardSync(){ syncAllPermUI(); }
+
+function requestStoragePermission(){
+  var testOk = false;
+  try{
+    localStorage.setItem("jarvis_storage_test", "1");
+    testOk = localStorage.getItem("jarvis_storage_test") === "1";
+    localStorage.removeItem("jarvis_storage_test");
+  }catch(e){}
+  if (!testOk){
+    savePerm("storage", "denied"); syncAllPermUI();
+    obMsg("storage", "Indha browser-la device storage use panna mudiyala. Browser private mode-la irundha normal mode-la open pannunga.");
+    return Promise.resolve(false);
+  }
+  var persistP = (navigator.storage && navigator.storage.persist)
+    ? navigator.storage.persist().catch(function(){ return false; })
+    : Promise.resolve(false);
+  var estimateP = (navigator.storage && navigator.storage.estimate)
+    ? navigator.storage.estimate().catch(function(){ return null; })
+    : Promise.resolve(null);
+  obMsg("storage", "Browser-kittta permanent storage kekuren…");
+  return Promise.all([persistP, estimateP]).then(function(r){
+    savePerm("storage", "allowed"); syncAllPermUI();
+    var msg = r[0]
+      ? "Device storage Allowed ✓ Browser permanent storage kuduthirukku — chat/memory indha device-laye safe-ah save aagum."
+      : "Device storage use pannalam ✓ Aana browser permanent permission kudakala — browser data clear panna chat/memory pogalam.";
+    if (r[1] && r[1].quota){
+      msg += " Storage space: " + Math.round((r[1].usage || 0) / 1048576) +
+        " MB use aayirukku / " + Math.round(r[1].quota / 1048576) + " MB irukku.";
+    }
+    obMsg("storage", msg);
+    return true;
+  });
+}
+
+function loadGoogleIdentity(){
+  if (window.google && google.accounts && google.accounts.oauth2)
+    return Promise.resolve(true);
+  if (gisLoadPromise) return gisLoadPromise;
+  gisLoadPromise = new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true;
+    s.onload = function(){
+      if (window.google && google.accounts && google.accounts.oauth2) resolve(true);
+      else reject(new Error("gis"));
+    };
+    s.onerror = function(){ gisLoadPromise = null; reject(new Error("gis")); };
+    document.head.appendChild(s);
+  });
+  return gisLoadPromise;
+}
+function driveBackup(token){
+  var safeSettings = {};
+  Object.keys(settings).forEach(function(k){
+    if (k !== "apiKey") safeSettings[k] = settings[k];
+  });
+  var payload = JSON.stringify({
+    app: "Jarvis", version: 1, exportedAt: new Date().toISOString(),
+    account: authEmail || "guest",
+    facts: facts, notes: notes, reminders: reminders,
+    chat: chatHistory.slice(-60), settings: safeSettings
+  });
+  var headers = { "Authorization": "Bearer " + token };
+  var q = encodeURIComponent("name = 'jarvis-backup.json' and 'appDataFolder' in parents");
+  return fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" +
+      q + "&fields=files(id,name)", { headers: headers })
+    .then(function(res){
+      if (!res.ok) throw new Error("Drive search " + res.status);
+      return res.json();
+    })
+    .then(function(data){
+      var existing = data.files && data.files[0];
+      if (existing && existing.id){
+        return fetch("https://www.googleapis.com/upload/drive/v3/files/" +
+            encodeURIComponent(existing.id) + "?uploadType=media",
+          { method: "PATCH",
+            headers: { "Authorization": "Bearer " + token,
+              "Content-Type": "application/json" },
+            body: payload });
+      }
+      var boundary = "jarvis" + Date.now();
+      var body = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+        JSON.stringify({ name: "jarvis-backup.json", parents: ["appDataFolder"] }) +
+        "\r\n--" + boundary + "\r\nContent-Type: application/json\r\n\r\n" +
+        payload + "\r\n--" + boundary + "--";
+      return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+        { method: "POST",
+          headers: { "Authorization": "Bearer " + token,
+            "Content-Type": "multipart/related; boundary=" + boundary },
+          body: body });
+    })
+    .then(function(res){
+      if (!res.ok) throw new Error("Drive backup " + res.status);
+      return res.json().catch(function(){ return {}; });
+    });
+}
+function showDriveWarning(){
+  driveWarnShown = true;
+  var w = $("driveWarning");
+  if (w){
+    w.hidden = false;
+    setTimeout(function(){
+      w.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
+  }
+}
+function connectDrive(source){
+  var clientId = getDriveClientId();
+  if (!clientId){
+    obMsg("drive", "Google Drive connect panna mudhal owner setup venum: Google Cloud-la project create panni, Drive API enable panni, OAuth Client ID-a Settings → Google Drive Storage-la podanum. Ipo Client ID set pannala — adhanaala Drive connect aagadhu. Skip panni device storage-laye continue pannalam.");
+    if (source === "settings"){
+      var input = $("driveClientIdInput");
+      if (input){ input.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(function(){ input.focus(); }, 350); }
+    } else {
+      showDriveWarning();
+    }
+    syncAllPermUI();
+    return Promise.resolve(false);
+  }
+  obMsg("drive", "Google login / permission popup open pandren…");
+  return loadGoogleIdentity().then(function(){
+    return new Promise(function(resolve){
+      var settled = false;
+      function done(ok){ if (!settled){ settled = true; resolve(ok); } }
+      var client = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: "https://www.googleapis.com/auth/drive.appdata openid email",
+        callback: function(resp){
+          if (!resp || resp.error || !resp.access_token){
+            savePerm("drive", "denied"); syncAllPermUI();
+            obMsg("drive", "⚠ Google Drive permission allow pannala — unga chat/memory indha device storage-laye save aagum. Phone maathina / browser data clear panna data pogalam.");
+            if (source !== "settings") showDriveWarning();
+            done(false); return;
+          }
+          driveToken = resp.access_token;
+          driveTokenExpiry = Date.now() + ((resp.expires_in || 3600) * 1000);
+          obMsg("drive", "Google Drive connect aayiduchu — backup save pandren…");
+          fetch("https://www.googleapis.com/drive/v3/about?fields=" +
+              encodeURIComponent("user(displayName,emailAddress),storageQuota(usage,limit)"),
+            { headers: { "Authorization": "Bearer " + driveToken } })
+            .then(function(res){
+              if (!res.ok) throw new Error("Drive " + res.status);
+              return res.json();
+            })
+            .then(function(about){
+              settings.driveEmail = (about.user && about.user.emailAddress) || "";
+              return driveBackup(driveToken).then(function(){
+                settings.driveLastBackup = Date.now();
+                return true;
+              }).catch(function(err){
+                obMsg("drive", "Google Drive connect aayiduchu" +
+                  (settings.driveEmail ? " (" + settings.driveEmail + ")" : "") +
+                  ", aana backup save aagala (" + err.message +
+                  "). Thirumba connect panni try pannunga. Adhuvaraikkum data device storage-laye irukkum.");
+                return false;
+              });
+            })
+            .then(function(backedUp){
+              settings.perms.drive = "allowed";
+              settings.driveConnected = true;
+              settings.storageMode = "drive";
+              saveAll(); syncAllPermUI();
+              if (backedUp){
+                obMsg("drive", "Google Drive connected ✓" +
+                  (settings.driveEmail ? " " + settings.driveEmail : "") +
+                  " — unga Jarvis backup unga Drive-la save aayiduchu.");
+              }
+              done(true);
+            })
+            .catch(function(err){
+              driveToken = "";
+              obMsg("drive", "Google Drive connect panna mudiyala (" + err.message +
+                "). Client ID / site address setup check pannunga. Data ipo device storage-laye irukkum.");
+              syncAllPermUI();
+              done(false);
+            });
+        },
+        error_callback: function(err){
+          savePerm("drive", "skipped"); syncAllPermUI();
+          obMsg("drive", "⚠ Google Drive permission allow pannala — unga chat/memory indha device storage-laye save aagum. Phone maathina / browser data clear panna data pogalam.");
+          if (source !== "settings") showDriveWarning();
+          done(false);
+        }
+      });
+      client.requestAccessToken({ prompt: "consent" });
+    });
+  }).catch(function(){
+    obMsg("drive", "Google login page load aagala. Internet check panni thirumba try pannunga. Data ipo device storage-laye irukkum.");
+    return false;
+  });
+}
+function disconnectDrive(){
+  if (driveToken && window.google && google.accounts && google.accounts.oauth2){
+    try{ google.accounts.oauth2.revoke(driveToken, function(){}); }catch(e){}
+  }
+  driveToken = ""; driveTokenExpiry = 0;
+  settings.driveConnected = false;
+  settings.driveEmail = "";
+  settings.storageMode = "device";
+  settings.perms.drive = "skipped";
+  saveAll(); syncAllPermUI();
+  obMsg("drive", "⚠ Google Drive disconnect pannitinga — unga chat/memory indha device storage-laye save aagum. Phone maathina / browser data clear panna data pogalam.");
+}
+
+function onboardShow(){
+  driveWarnShown = false;
+  var w = $("driveWarning"); if (w) w.hidden = true;
+  syncAllPermUI();
+  $("onboardOverlay").hidden = false;
+  document.body.classList.add("onboard-open");
+  $("onboardOverlay").scrollTop = 0;
+}
+function onboardFinish(){
+  settings.onboardDone = true;
+  saveAll();
+  $("onboardOverlay").hidden = true;
+  document.body.classList.remove("onboard-open");
+}
+function maybeOnboard(){
+  if (authSession && !settings.onboardDone && $("authOverlay").hidden) onboardShow();
+}
+function onboardSkip(type){
+  savePerm(type, "skipped");
+  if (type === "mic") micGranted = false;
+  if (type === "photos" && pendingPhoto && lastPhotoSource === "photos")
+    setPendingPhoto(null, null);
+  if (type === "camera" && pendingPhoto && lastPhotoSource === "camera")
+    setPendingPhoto(null, null);
+  syncAllPermUI();
+  var msgs = {
+    mic: "Mic Skip pannitinga — voice-la pesa mudiyadhu, type pannalam. Settings-la thirumba Allow kudakkalam.",
+    camera: "Camera Skip pannitinga — camera photo edukka mudiyadhu. Settings-la thirumba Allow kudakkalam.",
+    photos: "Photos Skip pannitinga — photo attach panna mudiyadhu. Settings-la thirumba Allow kudakkalam.",
+    storage: "Device Storage Skip pannitinga — permanent storage kekkala. Chat/memory indha device-laye save aagum, browser data clear panna pogalam.",
+    drive: "⚠ Google Drive permission allow pannala — unga chat/memory indha device storage-laye save aagum. Phone maathina / browser data clear panna data pogalam."
+  };
+  obMsg(type, msgs[type] || "Skip pannitinga.");
+  if (type === "drive") showDriveWarning();
+}
+function onboardAllow(type, btn){
+  if (btn) btn.disabled = true;
+  function release(){ if (btn) btn.disabled = false; syncAllPermUI(); }
+  if (type === "mic"){
+    obMsg("mic", "Phone mic permission popup vandha Allow kudunga…");
+    requestMicPermission().then(function(ok){
+      obMsg("mic", ok
+        ? "Microphone Allowed ✓ Ipo voice-la pesi kelvi kekalam."
+        : MIC_DENIED_MSG);
+      release();
+    });
+  } else if (type === "camera"){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      savePerm("camera", "denied"); release();
+      obMsg("camera", "Indha browser-la camera permission kekka mudiyala. " + CAMERA_DENIED_MSG);
+      return;
+    }
+    obMsg("camera", "Phone camera permission popup vandha Allow kudunga…");
+    navigator.mediaDevices.getUserMedia({ video: true }).then(function(stream){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      savePerm("camera", "allowed"); release();
+      obMsg("camera", "Camera Allowed ✓ Ipo camera-la photo eduthu kekalam.");
+    }).catch(function(){
+      savePerm("camera", "denied"); release();
+      obMsg("camera", CAMERA_DENIED_MSG);
+    });
+  } else if (type === "photos"){
+    onboardPhotoPending = true;
+    obMsg("photos", "Photo picker open aagudhu — oru photo choose pannunga…");
+    $("onboardPhotoInput").click();
+    release();
+    window.addEventListener("focus", function onFocus(){
+      window.removeEventListener("focus", onFocus);
+      setTimeout(function(){
+        var input = $("onboardPhotoInput");
+        if (onboardPhotoPending && !(input.files && input.files.length)){
+          onboardPhotoPending = false;
+          savePerm("photos", "skipped"); syncAllPermUI();
+          obMsg("photos", "Photo choose pannala — Photos Skipped. Venumna thirumba Allow tap panni choose pannunga.");
+        }
+      }, 700);
+    });
+  } else if (type === "storage"){
+    requestStoragePermission().then(release);
+  } else if (type === "drive"){
+    connectDrive("onboard").then(release);
+  }
+}
+document.querySelectorAll("[data-ob-allow]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    onboardAllow(btn.getAttribute("data-ob-allow"), btn);
+  });
+});
+document.querySelectorAll("[data-ob-skip]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    onboardSkip(btn.getAttribute("data-ob-skip"));
+  });
+});
+$("onboardPhotoInput").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  onboardPhotoPending = false;
+  if (file){
+    savePerm("photos", "allowed"); syncAllPermUI();
+    obMsg("photos", "Photos Allowed ✓ Photo choose pannitinga: " + file.name +
+      " (indha photo save aagala — chat-la attach panna + button use pannunga).");
+  }
+  this.value = "";
+});
+$("onboardContinueBtn").addEventListener("click", function(){
+  if (driveConnected() || driveWarnShown){ onboardFinish(); return; }
+  obMsg("drive", "⚠ Google Drive permission allow pannala — unga chat/memory indha device storage-laye save aagum. Phone maathina / browser data clear panna data pogalam.");
+  showDriveWarning();
+});
+$("driveWarnConnectBtn").addEventListener("click", function(){
+  connectDrive("warning");
+});
+$("driveWarnDeviceBtn").addEventListener("click", function(){
+  if (!driveConnected()) savePerm("drive", "skipped");
+  onboardFinish();
+});
+$("reopenOnboardBtn").addEventListener("click", function(){
+  setDrawer(false);
+  onboardShow();
+});
+$("driveConnectBtn").addEventListener("click", function(){ connectDrive("settings"); });
+$("driveDisconnectBtn").addEventListener("click", disconnectDrive);
+$("driveClientSaveBtn").addEventListener("click", function(){
+  var value = $("driveClientIdInput").value.trim();
+  if (!/\.apps\.googleusercontent\.com$/.test(value)){
+    $("driveSetupStatus").textContent =
+      "Correct-ah Client ID podunga — adhu .apps.googleusercontent.com nu mudiyum.";
+    $("driveClientIdInput").focus();
+    return;
+  }
+  try{ localStorage.setItem("jarvis_drive_client_id", value); }catch(e){}
+  $("driveSetupStatus").textContent =
+    "Client ID save aayiduchu ✓ Ipo Google Drive connect pannu tap pannunga.";
+});
+$("driveClientRemoveBtn").addEventListener("click", function(){
+  try{ localStorage.removeItem("jarvis_drive_client_id"); }catch(e){}
+  $("driveClientIdInput").value = "";
+  $("driveSetupStatus").textContent =
+    "Client ID remove panniyachu. Drive connect panna mudhal Client ID set pannanum — data device storage-laye irukkum.";
+});
+(function initDriveSettings(){
+  var savedId = getDriveClientId();
+  if (savedId) $("driveClientIdInput").value = savedId;
+  $("driveSetupStatus").textContent = driveConnected()
+    ? "Google Drive connected" + (settings.driveEmail ? ": " + settings.driveEmail : "") + "."
+    : savedId
+      ? "Client ID save aayirukku. Google Drive connect pannu tap panni unga Drive permission kudunga."
+      : "Client ID innum set pannala — Google Drive connect work aagadhu, data device storage-laye irukkum. Owner setup steps keezha irukku.";
+  if (settings.perms.storage === "skipped")
+    $("permStorageMsg").textContent = "Device Storage Skip pannirukkinga — permanent storage kekkala.";
+  if (settings.perms.drive === "skipped" && !driveConnected())
+    $("permDriveMsg").textContent = "⚠ Google Drive permission allow pannala — unga chat/memory indha device storage-laye save aagum. Phone maathina / browser data clear panna data pogalam.";
+  syncAllPermUI();
+})();
 
 /* ============ voice in (recognition) ============ */
 var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3119,7 +4004,7 @@ function llmReply(userText, bubble){
 var API_PROVIDERS = {
   gemini: { name:"Google Gemini",
     url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    model:"gemini-2.5-flash" },
+    model:"gemini-3.5-flash-lite" },
   groq: { name:"Groq",
     url:"https://api.groq.com/openai/v1/chat/completions",
     model:"llama-3.3-70b-versatile" },
@@ -3130,9 +4015,17 @@ var API_PROVIDERS = {
 if (!settings.apiProvider || !API_PROVIDERS[settings.apiProvider])
   settings.apiProvider = "gemini";
 if (!settings.apiModels) settings.apiModels = {};
+/* Google gemini-2.5-flash-a pudhu users-ku close panniduchu (HTTP 404) —
+   pazhaiya saved model irundha pudhu working model-ku auto maathu. */
+if (settings.apiModels.gemini === "gemini-2.5-flash"){
+  settings.apiModels.gemini = "gemini-3.5-flash-lite";
+  saveAll();
+}
 function apiModelName(provider){
-  return (settings.apiModels && settings.apiModels[provider]) ||
-    API_PROVIDERS[provider].model;
+  var saved = settings.apiModels && settings.apiModels[provider];
+  if (provider === "gemini" && saved === "gemini-2.5-flash")
+    saved = "gemini-3.5-flash-lite";
+  return saved || API_PROVIDERS[provider].model;
 }
 function apiUsable(){
   return !!(settings.apiKey && navigator.onLine &&
@@ -3252,6 +4145,347 @@ $("apiRemoveBtn").addEventListener("click", function(){
   saveAll();
   apiSettingsSync();
   apiStatusShow("Key remove panniten ✓");
+});
+
+
+/* ============ Cloudflare free brain (owner Worker) ============
+   Default URL code-laye bake panniyachu — fresh install / URL set
+   pannaadha ella user-kum Auto brain-la periya kelvi {workerUrl}/chat-ku
+   pogum, API key-um URL-um poda thevai illa. User URL maathalam;
+   remove panna (workerUrlOff) free brain off aagum, default thirumba
+   varadhu. Error / quota-na Smart Brain / web search fallback. */
+var DEFAULT_WORKER_URL = "https://jarvis.ragala-gr.workers.dev";
+if (settings.workerUrlOff) settings.workerUrl = "";
+else if (typeof settings.workerUrl !== "string" || !settings.workerUrl.trim())
+  settings.workerUrl = DEFAULT_WORKER_URL;
+var WORKER_CODE = `// Jarvis Brain — Cloudflare Worker backend
+// Free brain for Jarvis (https://thedevill01.github.io/Jarvis/) using Workers AI.
+// No API key in this code. Optional GEMINI_API_KEY secret fallback (off by default).
+
+const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_CHARS = 4000;
+const MAX_TOTAL_CHARS = 16000;
+const RATE_LIMIT_PER_MINUTE = 20; // per IP, simple in-memory (per isolate)
+
+const SYSTEM_PROMPT = [
+  "You are Jarvis, a friendly AI assistant.",
+  "Reply in the same language style as the user: Tanglish (Tamil written in English letters), Tamil script, or English.",
+  "If the user writes Tanglish, reply in simple, clear Tanglish.",
+  'If the user message is only a greeting (like "hi", "hello", "hey", "hlo"), reply with exactly: hey hi i am jarvis',
+  "Keep answers helpful and not too long unless the user asks for detail.",
+].join(" ");
+
+// TEST MODE (2026-12-29): CORS ellame allow — enga irundhum test pannalam.
+// Ellam ready aanadhum "https://thedevill01.github.io" mattum allow panna
+// lock pannidanum, illana URL theriyura yaarum free quota use pannalam.
+// Rate limit (20 kelvi/minute/IP) apdiye irukku.
+function corsHeaders(request) {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+  };
+}
+
+function json(request, body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(request) },
+  });
+}
+
+// Simple per-IP rate limit (in-memory; resets when the isolate restarts).
+const hits = new Map();
+function rateLimited(request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  const windowStart = now - 60_000;
+  const list = (hits.get(ip) || []).filter((t) => t > windowStart);
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear(); // safety
+  return list.length > RATE_LIMIT_PER_MINUTE;
+}
+
+function normalizeMessages(body) {
+  let messages = [];
+  if (Array.isArray(body.messages)) {
+    messages = body.messages;
+  } else if (typeof body.message === "string") {
+    if (Array.isArray(body.history)) messages = body.history.slice();
+    messages.push({ role: "user", content: body.message });
+  }
+  messages = messages
+    .filter((m) => m && typeof m.content === "string" && m.content.trim())
+    .map((m) => ({
+      role: ["system", "user", "assistant"].includes(m.role) ? m.role : "user",
+      content: m.content.slice(0, MAX_MESSAGE_CHARS),
+    }))
+    .slice(-MAX_MESSAGES);
+  // Drop client-supplied system messages; we always use our own.
+  messages = messages.filter((m) => m.role !== "system");
+  const total = messages.reduce((n, m) => n + m.content.length, 0);
+  if (total > MAX_TOTAL_CHARS) return null;
+  return messages;
+}
+
+async function askWorkersAI(env, messages) {
+  const model = env.MODEL || DEFAULT_MODEL;
+  const result = await env.AI.run(model, {
+    messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+    max_tokens: 1024,
+  });
+  const text =
+    (result && (result.response || result.result?.response)) ||
+    result?.choices?.[0]?.message?.content ||
+    "";
+  if (!text) throw new Error("empty_response");
+  return { text: String(text).trim(), model };
+}
+
+// Optional fallback: only runs if GEMINI_API_KEY secret is set in Cloudflare.
+// Off by default. Never put the key in this file.
+async function askGemini(env, messages) {
+  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const contents = messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }],
+  }));
+  const res = await fetch(
+    \`https://generativelanguage.googleapis.com/v1beta/models/\${model}:generateContent\`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents,
+      }),
+    }
+  );
+  if (!res.ok) throw new Error(\`gemini_http_\${res.status}\`);
+  const data = await res.json();
+  const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+  if (!text) throw new Error("gemini_empty_response");
+  return { text: text.trim(), model };
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(request) });
+    }
+
+    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
+      return json(request, {
+        ok: true,
+        service: "jarvis-brain",
+        model: env.MODEL || DEFAULT_MODEL,
+        geminiFallback: Boolean(env.GEMINI_API_KEY),
+      });
+    }
+
+    if (request.method !== "POST" || url.pathname !== "/chat") {
+      return json(request, { ok: false, error: "not_found" }, 404);
+    }
+
+    if (rateLimited(request)) {
+      return json(request, { ok: false, error: "rate_limited", fallback: true }, 429);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json(request, { ok: false, error: "invalid_json" }, 400);
+    }
+
+    const messages = normalizeMessages(body || {});
+    if (!messages || messages.length === 0) {
+      return json(request, { ok: false, error: "no_message_or_too_long" }, 400);
+    }
+
+    try {
+      const { text, model } = await askWorkersAI(env, messages);
+      return json(request, { ok: true, reply: text, model, source: "workers-ai" });
+    } catch (err) {
+      // Quota exhausted / model error: try Gemini only if secret is configured.
+      if (env.GEMINI_API_KEY) {
+        try {
+          const { text, model } = await askGemini(env, messages);
+          return json(request, { ok: true, reply: text, model, source: "gemini-fallback" });
+        } catch {
+          // fall through to graceful error
+        }
+      }
+      // Jarvis should fall back to Smart Brain on this response.
+      return json(
+        request,
+        {
+          ok: false,
+          error: "brain_unavailable",
+          fallback: true,
+          message: "Free brain quota mudinjiduchu illa busy. Smart Brain-la continue pannunga.",
+        },
+        503
+      );
+    }
+  },
+};
+`;
+function normalizeWorkerUrl(raw){
+  var u = String(raw || "").trim();
+  if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  u = u.replace(/\/+$/, "").replace(/\/chat$/i, "").replace(/\/+$/, "");
+  try{
+    var parsed = new URL(u);
+    if (parsed.protocol !== "https:" &&
+        !(parsed.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(parsed.hostname)))
+      return null;
+    return parsed.origin + (parsed.pathname === "/" ? "" : parsed.pathname.replace(/\/+$/, ""));
+  }catch(e){ return null; }
+}
+function workerBaseUrl(){
+  if (settings.workerUrlOff) return "";
+  return normalizeWorkerUrl(settings.workerUrl || DEFAULT_WORKER_URL) || "";
+}
+function workerUsable(){
+  return !!(workerBaseUrl() && navigator.onLine && settings.brain === "auto");
+}
+function workerChatText(userText, testOnly){
+  var base = workerBaseUrl();
+  if (!base) return Promise.reject(new Error("Worker URL set pannala."));
+  var msgs = testOnly
+    ? [{ role:"user", content:"Reply with exactly: OK" }]
+    : [{ role:"system", content: jarvisSystemPrompt(userText) }];
+  if (!testOnly){
+    chatHistory.slice(-9, -1).forEach(function(h){
+      msgs.push({ role: h.role === "user" ? "user" : "assistant",
+        content: h.text.slice(0, 800) });
+    });
+    msgs.push({ role:"user", content: userText });
+  }
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 45000) : null;
+  return fetch(base + "/chat", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    signal: ctrl ? ctrl.signal : undefined,
+    body: JSON.stringify({ messages: msgs })
+  }).then(function(r){
+    if (timer) clearTimeout(timer);
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      var reply = d && (d.reply || d.response ||
+        (d.result && (d.result.response || d.result.reply)) || d.result);
+      if (!r.ok){
+        var detail = (d && (d.message || d.error)) || ("HTTP " + r.status);
+        throw new Error(String(detail));
+      }
+      if (!reply || typeof reply !== "string" || !reply.trim())
+        throw new Error("Brain answer varala — Worker code / AI binding check pannunga.");
+      return reply.trim();
+    });
+  }).catch(function(err){
+    if (timer) clearTimeout(timer);
+    if (err && err.name === "AbortError")
+      throw new Error("Brain answer vara romba neram aachu (timeout).");
+    if (err instanceof TypeError)
+      throw new Error("Brain server reach panna mudiyala — URL / internet check pannunga.");
+    throw err;
+  });
+}
+function workerStatusShow(msg){
+  var base = workerBaseUrl();
+  var saved = base
+    ? "Brain server ready: " + base + " — Auto brain-la periya kelvi anga pogum, API key thevai illa."
+    : "Free brain off — Smart Brain / search dhaan answer pannum. Thirumba venumna URL paste panni Save pannunga.";
+  $("workerStatus").textContent = msg ? msg + " " + saved : saved;
+}
+function workerSettingsSync(){
+  $("workerUrlInput").value = settings.workerUrl || "";
+  workerStatusShow("");
+}
+function workerSaveFromInput(){
+  var raw = $("workerUrlInput").value.trim();
+  if (!raw){
+    workerStatusShow("Mudhal Worker URL paste pannunga, apram Save tap pannunga.");
+    return false;
+  }
+  var normalized = normalizeWorkerUrl(raw);
+  if (!normalized){
+    workerStatusShow("URL correct-ah illa — https://jarvis-brain.….workers.dev madhiri full URL podunga.");
+    return false;
+  }
+  settings.workerUrl = normalized;
+  settings.workerUrlOff = false;
+  saveAll();
+  workerSettingsSync();
+  return true;
+}
+$("workerSaveBtn").addEventListener("click", function(){
+  if (workerSaveFromInput())
+    workerStatusShow("URL save panniten ✓ Ipo Test pannu tap panni check pannunga.");
+});
+$("workerTestBtn").addEventListener("click", function(){
+  if ($("workerUrlInput").value.trim() && !workerSaveFromInput()) return;
+  if (!workerBaseUrl()){
+    workerStatusShow("Test panna mudhal Worker URL paste panni Save pannunga.");
+    return;
+  }
+  if (!navigator.onLine){
+    workerStatusShow("Internet illa — brain test panna internet venum.");
+    return;
+  }
+  $("workerTestBtn").disabled = true;
+  workerStatusShow("Test pandren…");
+  workerChatText("", true).then(function(){
+    workerStatusShow("Test success ✓ Free brain work aagudhu. Auto brain vechu kelvi kelunga.");
+  }).catch(function(err){
+    workerStatusShow("Test fail: " + String(err && err.message || err).slice(0, 220) +
+      " URL correct-ah, Workers AI binding (AI) add pannitingala nu check pannunga.");
+  }).then(function(){ $("workerTestBtn").disabled = false; });
+});
+$("workerRemoveBtn").addEventListener("click", function(){
+  settings.workerUrl = "";
+  settings.workerUrlOff = true;
+  saveAll();
+  workerSettingsSync();
+  workerStatusShow("URL remove panniten ✓");
+});
+$("workerCopyBtn").addEventListener("click", function(){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = WORKER_CODE;
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy");
+      workerStatusShow("Worker code copy aayiduchu ✓ Cloudflare Edit code-la paste pannunga."); }
+    catch(e){ workerStatusShow("Copy panna mudiyala — Worker code download tap panni file use pannunga."); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(WORKER_CODE).then(function(){
+      workerStatusShow("Worker code copy aayiduchu ✓ Cloudflare Edit code-la paste pannunga.");
+    }).catch(fallback);
+  else fallback();
+});
+$("workerDownloadBtn").addEventListener("click", function(){
+  try{
+    var url = URL.createObjectURL(new Blob([WORKER_CODE], { type:"text/javascript" }));
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "jarvis-worker.js";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    workerStatusShow("Worker code file download aayiduchu ✓");
+  }catch(err){
+    workerStatusShow("Download panna mudiyala — Worker code copy pannu tap pannunga.");
+  }
 });
 
 /* ============ app-a maathu (install / home screen) ============ */
@@ -3401,11 +4635,12 @@ function sendChat(text){
   var unknown = isSmartFallback(smartAns);
   var useModel = engine && (settings.brain === "auto" || settings.brain === "model");
   var useApi = apiUsable() && (settings.brain === "api" || !engine);
+  var useWorker = workerUsable();
 
-  function runApi(){
+  function runApi(fallbackNote){
     var bubble = addMsg("ai", "Yosikkiren…", false);
     apiChatText(text).then(function(ans){
-      deliver(bubble, ans || smartAns);
+      deliver(bubble, (ans || smartAns) + (fallbackNote ? "\n\n" + fallbackNote : ""));
     }).catch(function(err){
       var note = "(API error: " + String(err && err.message || err).slice(0, 140) + ")";
       if (unknown && navigator.onLine){
@@ -3423,6 +4658,27 @@ function sendChat(text){
     });
   }
 
+
+  // Cloudflare free brain: Auto-la periya kelvi Worker-ku pogum.
+  // Error / quota-na Smart Brain / web search fallback (note-oda).
+  function runWorker(){
+    var bubble = addMsg("ai", "Yosikkiren…", false);
+    workerChatText(text).then(function(ans){
+      deliver(bubble, ans || smartAns);
+    }).catch(function(){
+      var note = "(Cloudflare free brain ipo work aagala — quota mudinjirukalam " +
+        "illa server error. Smart Brain / search-la answer kuduthirukken.)";
+      if (useApi){ bubble.remove(); runApi(note); return; }
+      if (unknown && navigator.onLine){
+        autoSearchAnswer(text).then(function(ans){
+          deliver(bubble, (ans || smartAns) + "\n\n" + note);
+        }).catch(function(){ deliver(bubble, smartAns + "\n\n" + note); });
+      } else {
+        deliver(bubble, smartAns + "\n\n" + note);
+      }
+    });
+  }
+
   // Live info (news/price/score) API-kum theriyadhu — search dhaan correct.
   // Matha kelvi: free API key irundha API answer, illana web search / model.
   if (unknown && isLiveInfoQuery(text) && navigator.onLine){
@@ -3430,7 +4686,8 @@ function sendChat(text){
     autoSearchAnswer(text).then(function(ans){
       if (ans){ deliver(liveBubble, ans); return; }
       liveBubble.remove();
-      if (useApi) runApi();
+      if (useWorker) runWorker();
+      else if (useApi) runApi();
       else if (useModel) runModel();
       else {
         var b2 = addMsg("ai", "…", false);
@@ -3439,6 +4696,7 @@ function sendChat(text){
     }).catch(function(){ deliver(liveBubble, smartAns); });
     return;
   }
+  if (useWorker){ runWorker(); return; }
   if (useApi){ runApi(); return; }
 
   // Smart Brain-ku theriyadha kelvi: internet irundha naane web search panni
@@ -3472,6 +4730,8 @@ function sendChat(text){
       "☰ menu → Settings → Free API Key-la free Gemini key save pannunga.)";
   else if (settings.brain === "api" && !navigator.onLine)
     finalAns += "\n\n(Cloud API-ku internet venum, ipo offline-la Smart Brain answer kuduthirukken.)";
+  else if (settings.brain === "auto" && workerBaseUrl() && !navigator.onLine)
+    finalAns += "\n\n(Cloudflare free brain-ku internet venum, ipo offline-la Smart Brain answer kuduthirukken.)";
   setTimeout(function(){ deliver(think, finalAns); }, 350);
 }
 $("sendBtn").addEventListener("click", function(){ sendChat($("chatInput").value); });
@@ -4811,6 +6071,164 @@ $("caChatInput").addEventListener("keydown", function(ev){
 renderCustomAgents();
 
 
+/* ============ login screen logic ============ */
+var authMode = "login"; /* "login" | "create" */
+function authSetMode(mode){
+  authMode = mode;
+  $("authError").textContent = "";
+  $("authSubmitBtn").textContent = mode === "create" ? "Account create pannu" : "Login pannu";
+  $("authToggleBtn").innerHTML = mode === "create"
+    ? "Already account irukka? <span>Login pannu</span>"
+    : "Account illaya? <span>Account create pannu</span>";
+  $("authPassword").setAttribute("autocomplete",
+    mode === "create" ? "new-password" : "current-password");
+  $("authPassword").placeholder = mode === "create"
+    ? "Pudhu password podunga (6+ letters)" : "Password podunga";
+}
+function authShow(){
+  $("authOverlay").hidden = false;
+  document.body.classList.add("auth-open");
+  $("authGuestBtn").textContent = authSession === "guest"
+    ? "Guest-ave continue pannu" : "Guest-ah use pannu";
+  if (window.innerWidth > 700) setTimeout(function(){ $("authEmail").focus(); }, 60);
+}
+function authHide(){
+  $("authOverlay").hidden = true;
+  document.body.classList.remove("auth-open");
+  $("authPassword").value = "";
+  $("authError").textContent = "";
+}
+function authCopyGuestData(email){
+  /* account create pannum bodhu guest data account-kum copy aagum;
+     guest copy appadiye irukkum, onnum delete aagadhu */
+  var ns = "u" + authHashStr(email, 7) + "_";
+  ["facts","notes","reminders","chat","settings","agentRuns","customAgents"].forEach(function(k){
+    try{
+      var v = localStorage.getItem("myai2_" + k);
+      if (v && !localStorage.getItem("myai2_" + ns + k)){
+        localStorage.setItem("myai2_" + ns + k, v);
+      }
+    }catch(e){}
+  });
+}
+function authSaveSession(value){
+  /* save aachanu verify pannu — sila phone/browser-la storage save aagaadhu,
+     appo reload panna thirumba login screen dhaan varum (ulla poga mudiyaadhu) */
+  try{ localStorage.setItem("jarvis_session", value); }catch(e){}
+  try{ sessionStorage.setItem("jarvis_session", value); }catch(e){}
+  try{ if (localStorage.getItem("jarvis_session") === value) return true; }catch(e){}
+  try{ if (sessionStorage.getItem("jarvis_session") === value) return true; }catch(e){}
+  return false;
+}
+function authFinish(email){
+  authSession = email;
+  if (authSaveSession(email)){
+    location.reload(); /* andha account-oda data load aaganum */
+  } else {
+    authHide(); /* save aagala-naalum app-kulla po, login screen-la maataadha */
+  }
+}
+$("authToggleBtn").addEventListener("click", function(){
+  authSetMode(authMode === "create" ? "login" : "create");
+  $("authEmail").focus();
+});
+$("authShowBtn").addEventListener("click", function(){
+  var pw = $("authPassword");
+  var show = pw.type === "password";
+  pw.type = show ? "text" : "password";
+  $("authShowBtn").textContent = show ? "Mara" : "Kaattu";
+  pw.focus();
+});
+$("authGuestBtn").addEventListener("click", function(){
+  /* Guest data already load aayirukku — reload thevai illa, udane ulla po.
+     Email account load aayirundha mattum guest data-kaga reload pannu. */
+  var saved = authSaveSession("guest");
+  authSession = "guest";
+  if (authEmail && saved){ location.reload(); return; }
+  authHide();
+  authSync();
+});
+$("authForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var email = $("authEmail").value.trim().toLowerCase();
+  var password = $("authPassword").value;
+  var err = $("authError");
+  err.textContent = "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    err.textContent = "Correct-ah email podunga — example: unga@email.com";
+    $("authEmail").focus(); return;
+  }
+  if (!password){
+    err.textContent = "Password podunga.";
+    $("authPassword").focus(); return;
+  }
+  var accounts = authAccounts();
+  if (authMode === "create"){
+    if (password.length < 6){
+      err.textContent = "Password konjam perusa podunga — kammi-la 6 letters venum.";
+      $("authPassword").focus(); return;
+    }
+    if (accounts[email]){
+      err.textContent = "Indha email-la already account irukku. Password podhu Login pannunga.";
+      authSetMode("login");
+      err.textContent = "Indha email-la already account irukku. Password podhu Login pannunga.";
+      return;
+    }
+    var salt = authSalt();
+    $("authSubmitBtn").disabled = true;
+    authHashPassword(password, salt).then(function(hash){
+      accounts[email] = { salt: salt, hash: hash, created: Date.now() };
+      try{ localStorage.setItem("jarvis_accounts", JSON.stringify(accounts)); }catch(e){}
+      authCopyGuestData(email);
+      authFinish(email);
+    });
+  } else {
+    var acc = accounts[email];
+    if (!acc){
+      err.textContent = "Indha email-la account illa. Mudhal account create pannunga.";
+      authSetMode("create");
+      err.textContent = "Indha email-la account illa. Mudhal account create pannunga.";
+      return;
+    }
+    $("authSubmitBtn").disabled = true;
+    var algo = String(acc.hash || "").indexOf("fb:") === 0 ? "fb" : "s256";
+    authHashPassword(password, acc.salt, algo).then(function(hash){
+      $("authSubmitBtn").disabled = false;
+      if (hash === acc.hash){ authFinish(email); }
+      else{
+        err.textContent = "Password thappu. Thirumba check panni podunga.";
+        $("authPassword").focus();
+        $("authPassword").select();
+      }
+    });
+  }
+});
+function authSync(){
+  if (authEmail){
+    $("accountStatus").innerHTML = "Login pannirukkinga: <b>" + esc(authEmail) + "</b>";
+    $("accountLoginBtn").hidden = true;
+    $("accountLogoutBtn").hidden = false;
+    $("drawerAccount").textContent = authEmail;
+  } else {
+    $("accountStatus").textContent = "Guest-ah use pandringa. Email vachi login panna unga chat, memory ellam unga account-laye thaniya irukkum.";
+    $("accountLoginBtn").hidden = false;
+    $("accountLogoutBtn").hidden = true;
+    $("drawerAccount").textContent = "Guest";
+  }
+  if (!authSession) authShow();
+  maybeOnboard();
+}
+$("accountLoginBtn").addEventListener("click", function(){
+  setDrawer(false);
+  authSetMode(Object.keys(authAccounts()).length ? "login" : "create");
+  authShow();
+});
+$("accountLogoutBtn").addEventListener("click", function(){
+  try{ localStorage.removeItem("jarvis_session"); }catch(e){}
+  try{ sessionStorage.removeItem("jarvis_session"); }catch(e){}
+  location.reload(); /* login screen varum; data delete aagadhu */
+});
+
 /* ============ share Jarvis (clean copy, key/data pogadhu) ============ */
 var shareToastTimer = null;
 function shareToast(msg){
@@ -4830,9 +6248,10 @@ function cleanJarvisHTML(){
   ["messages","customAgentMessages","agentSteps","agentSummary","agentHistoryList",
    "factList","noteList","reminderList","caSavedList","researchResult","movieStatus",
    "calcResult","emiResult","pctResult","unitResult","dateResult","addDaysResult",
-   "noteSearchResult","agentStatus","agentCopyStatus","caStatus","apiStatus",
+   "noteSearchResult","agentStatus","agentCopyStatus","caStatus","apiStatus","workerStatus",
    "modelStatus","voiceStatus","wipeStatus","shareStatus","shareToast","attachName",
-   "photoPreviewName"].forEach(function(id){
+   "photoPreviewName","authError","obMsg-mic","obMsg-camera","obMsg-photos",
+   "obMsg-storage","obMsg-drive"].forEach(function(id){
     var el = clone.querySelector("#" + id);
     if (el) el.textContent = "";
   });
@@ -4873,12 +6292,45 @@ function cleanJarvisHTML(){
     var el = clone.querySelector("#" + id);
     if (el) el.setAttribute("hidden","");
   });
+  /* login state pogakoodadhu: friend-ku first open-la login screen varanum,
+     unga email engayum theriya koodadhu */
+  var authOv = clone.querySelector("#authOverlay");
+  if (authOv){ authOv.removeAttribute("hidden"); authOv.removeAttribute("style"); }
+  /* permission screen login apram dhaan varanum; owner status pogakoodadhu */
+  var obOv = clone.querySelector("#onboardOverlay");
+  if (obOv){ obOv.setAttribute("hidden",""); obOv.removeAttribute("style"); }
+  var driveWarn = clone.querySelector("#driveWarning");
+  if (driveWarn) driveWarn.setAttribute("hidden","");
+  clone.querySelectorAll(".onboard-status, .perm-status").forEach(function(el){
+    el.textContent = el.id === "permVoiceStatus" ? "Not tested" : "Not asked";
+    el.classList.remove("ok","bad","skip");
+  });
+  var obProg = clone.querySelector("#onboardProgress");
+  if (obProg) obProg.textContent = "0 / 5 mudinjiduchu";
+  var storageMode = clone.querySelector("#storageModeStatus");
+  if (storageMode) storageMode.textContent = "Ipo storage: Device storage";
+  var obFoot = clone.querySelector("#onboardFootNote");
+  if (obFoot) obFoot.textContent = "Ipo storage: Device storage";
+  var driveSetup = clone.querySelector("#driveSetupStatus");
+  if (driveSetup) driveSetup.textContent =
+    "Client ID innum set pannala — Google Drive connect work aagadhu, data device storage-laye irukkum. Owner setup steps keezha irukku.";
+  var driveDisc = clone.querySelector("#driveDisconnectBtn");
+  if (driveDisc) driveDisc.setAttribute("hidden","");
+  var accStatus = clone.querySelector("#accountStatus");
+  if (accStatus) accStatus.textContent = "Guest-ah use pandringa.";
+  var drawerAcc = clone.querySelector("#drawerAccount");
+  if (drawerAcc) drawerAcc.textContent = "Guest";
+  var loginBtn = clone.querySelector("#accountLoginBtn");
+  if (loginBtn) loginBtn.removeAttribute("hidden");
+  var logoutBtn = clone.querySelector("#accountLogoutBtn");
+  if (logoutBtn) logoutBtn.setAttribute("hidden", "");
   var body = clone.querySelector("body");
-  if (body) body.classList.remove("drawer-open");
+  if (body) body.classList.remove("drawer-open", "auth-open", "onboard-open");
   var html = "<!doctype html>\n" + clone.outerHTML;
   /* safety: key engayavadhu text-la irundha remove pannidu */
   var secrets = [];
   try{ if (settings && settings.apiKey) secrets.push(String(settings.apiKey)); }catch(e){}
+  try{ if (authEmail) secrets.push(authEmail); }catch(e){}
   ["apiKeyInput","caApiKey"].forEach(function(id){
     var el = $(id);
     if (el && el.value && el.value.trim().length >= 8) secrets.push(el.value.trim());
@@ -4937,12 +6389,14 @@ $("settingsShareBtn").addEventListener("click", shareJarvis);
 $("settingsDownloadBtn").addEventListener("click", downloadJarvis);
 
 /* ============ init ============ */
+authSync();
 $("brainMode").value = settings.brain || "auto";
 ttsSync();
 renderMemory();
 statsUpdate();
 gpuCheck();
 apiSettingsSync();
+workerSettingsSync();
 installStatusSync();
 /* conversation box empty-ave start aagum: intro-um illa, pazhaya
    chat-um kaataadhu. User type panni ketta mattum Jarvis pesum.
